@@ -1,0 +1,97 @@
+[
+  {
+    "name": "表情机器人",
+    "file": "08-bot.gif",
+    "group": "萌趣"
+  },
+  {
+    "name": "Codex 对战 Claude",
+    "file": "Codex-vs-Claude.gif",
+    "group": "Codex"
+  },
+  {
+    "name": "敲键盘的橘猫",
+    "file": "05-cat.gif",
+    "group": "萌趣"
+  },
+  {
+    "name": "落日飞车",
+    "file": "01-road.gif",
+    "group": "风景"
+  },
+  {
+    "name": "樱花鸟居",
+    "file": "11-shrine.gif",
+    "group": "风景"
+  },
+  {
+    "name": "Codex 舒缓版",
+    "file": "Codex.gif",
+    "group": "Codex"
+  },
+  {
+    "name": "Codex 快速版",
+    "file": "Codex-50.gif",
+    "group": "Codex"
+  },
+  {
+    "name": "霓虹隧道",
+    "file": "02-tunnel.gif",
+    "group": "科技"
+  },
+  {
+    "name": "雨夜红伞",
+    "file": "03-rain.gif",
+    "group": "风景"
+  },
+  {
+    "name": "极光湖",
+    "file": "04-aurora.gif",
+    "group": "风景"
+  },
+  {
+    "name": "幽灵夜游",
+    "file": "06-ghost.gif",
+    "group": "萌趣"
+  },
+  {
+    "name": "发光水母",
+    "file": "07-jelly.gif",
+    "group": "萌趣"
+  },
+  {
+    "name": "海边列车",
+    "file": "09-train.gif",
+    "group": "风景"
+  },
+  {
+    "name": "夏日扬帆",
+    "file": "10-sea.gif",
+    "group": "风景"
+  },
+  {
+    "name": "土星黄昏",
+    "file": "12-planet.gif",
+    "group": "科技"
+  },
+  {
+    "name": "迷你火箭",
+    "file": "13-rocket.gif",
+    "group": "科技"
+  },
+  {
+    "name": "绿光雷达",
+    "file": "14-radar.gif",
+    "group": "科技"
+  },
+  {
+    "name": "林间篝火",
+    "file": "15-fire.gif",
+    "group": "风景"
+  },
+  {
+    "name": "双鱼戏水",
+    "file": "16-koi.gif",
+    "group": "萌趣"
+  }
+]

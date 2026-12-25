@@ -1,0 +1,152 @@
+:root{--rail:182px;--gap:26px;--accent:#ffa164}
+body{background:#101116}
+aside{padding-inline:12px;background:#18191f}
+.brand{padding:16px 7px 15px;font-size:18px}
+.brand svg{width:28px;height:28px}
+nav h3{padding-top:15px}
+nav button{padding:9px 12px;margin:2px 0}
+nav button[aria-current=page]{box-shadow:none}
+nav button[aria-current=page]::after{content:none}
+#topbar{min-height:61px;padding:11px var(--gap);margin:0 calc(-1 * var(--gap)) 20px;border-bottom:1px solid #30323b;background:#15161c}
+#topbar #connection{margin-right:auto}
+#topbar select,#topbar button{font-size:13px}
+#topbar #linkMode{width:auto;margin-top:0}
+main{padding-top:0}
+#intro{margin-top:4px;margin-bottom:15px}
+.device{padding-top:8px}
+.device button{width:100%;text-align:left}
+#kb{max-width:795px}
+#board.home{border:1px solid #343743;background:radial-gradient(ellipse at 45% 114%,#353347,#1d1f27 66%);padding:24px 20px 15px;border-radius:18px;margin-bottom:17px}
+#board.home #kb{max-width:775px;width:91%;margin-bottom:15px}
+#board.home:after{content:"点按键可修改功能，点小屏可更换动图";display:block;text-align:center;font-size:12px;color:#b4bac9;padding-top:4px}
+#board.home #kb button{color:color-mix(in srgb,var(--glow),white 52%);box-shadow:inset 0 -2px 7px color-mix(in srgb,var(--glow) 25%,transparent),0 2px 1px #05060b,0 0 6px color-mix(in srgb,var(--glow) 66%,transparent);border-color:color-mix(in srgb,var(--glow) 46%,#272933);cursor:pointer}
+#board.home #kb button:hover{border-color:white;filter:brightness(1.36)}
+#lcd img{height:100%;width:100%;object-fit:contain;position:absolute;inset:0}
+.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.shortcut,.shortcuts button{background:#1d1f27;border-radius:14px;padding:16px;text-align:left;white-space:normal}
+.shortcuts strong{display:block;font-size:16px}
+.shortcuts svg{color:var(--accent)}
+.shortcuts strong:after{content:"›";float:right;color:#aaafbc}
+.shortcuts small{display:block;margin-top:9px;font-size:12px}
+.homeNotes,.copyTo{margin-top:18px}
+dialog{color:#f5f6fa;background:#1d1f27;border:1px solid #484b58;width:min(650px,90vw);padding:24px;border-radius:16px;box-shadow:0 26px 120px #0009}
+dialog::backdrop{background:#07091099;backdrop-filter:blur(5px)}
+dialog strong{font-size:18px}.cap{display:grid;grid-template-columns:64px auto;gap:12px;line-height:1.8;padding:13px 0;border-bottom:1px solid var(--edge)}
+input[type=text],textarea{background:#15171d;border:1px solid #3c414d;border-radius:7px;padding:8px;color:inherit;font:inherit;min-width:0}
+#dashboardScreen{width:49%;border:10px solid #090a0e;border-radius:18px;image-rendering:pixelated}
+.statsPane{gap:25px}.statsPane>div{flex:1}
+@media(max-height:790px){nav button{padding-block:6px}nav h3{padding-top:8px}.brand{padding-block:12px}#topbar{margin-bottom:13px;min-height:52px;padding-block:8px}main{padding-top:0}}
+@media(max-width:1050px){:root{--rail:166px;--gap:19px}.shortcuts button{padding:12px 10px}}
+#topbar strong{font-size:15px}
+#topbar #profile{margin-left:0;max-width:175px}
+#topbar #connection.ready{color:#84dfb9}
+#topbar #linkMode{max-width:160px;background-color:#23252c}
+#topbar #connection{font-size:12px}
+.device button{padding:5px}
+#topbar button{max-width:180px;text-overflow:ellipsis;overflow:hidden}
+#board[hidden]{display:none}
+.quick{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0}
+.quick button{font-size:13px;padding:6px 10px}
+#heading{font-weight:680}
+#kb.home button{cursor:pointer}
+#gallery{max-height:max(360px,calc(100vh - 305px))}
+.sequence{max-width:43%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dddfe8}
+.keyEditor .quick button{font-size:12px;padding:5px 8px}
+.keyEditor input[type=number]{width:84px;padding:5px 6px}
+.keyEditor #targetValue{flex:1}
+.keyEditor #keyHint{display:block;margin-top:9px;color:var(--accent)}
+#steps{max-height:150px;overflow:auto}
+#steps button{font-size:12px;padding:6px 9px}
+.keyEditor #dest{max-width:160px}
+#recorder.on{background:#f86e68;color:#240808}
+dialog #profileName{width:200px}
+#board+#body>section{margin-top:0}
+#patterns{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#patterns button{padding:6px 5px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+#patterns .mini{transform:scale(.78);height:36px}
+#patterns button[aria-pressed=true]::before{width:4px;height:4px;top:4px;right:4px}
+#tools select{font-size:13px;padding:5px 23px 5px 8px}
+.paintOptions{margin:10px 0;gap:7px}
+.paintOptions button{font-size:12px;padding:5px 9px}
+@media(max-width:1080px){#patterns button{font-size:12px;gap:2px;padding:5px 0}#patterns .mini{transform:scale(.68)}}
+.bezel.gridOn:after{content:"";position:absolute;inset:9px;background-image:linear-gradient(to right,#fff5 1px,transparent 1px),linear-gradient(to bottom,#fff5 1px,transparent 1px);background-size:6.25% 11.1111%;pointer-events:none}
+html[lang=en] #board.home:after{content:"Click a key to remap it or the LCD to change the animation."}
+html[lang=zh-Hant] #board.home:after{content:"點按鍵可修改功能，點小屏可更換動圖"}
+html[lang=en] #fx{grid-template-columns:repeat(5,minmax(0,1fr))}
+html[lang=en] #patterns button{font-size:12px;gap:2px}
+#macroList{max-width:190px}
+#kb button:disabled{cursor:default}
+.keyEditor .sequence{overflow:hidden;text-overflow:ellipsis}
+#inkStatus{font-variant-numeric:tabular-nums}
+#topbar select{max-width:170px}
+.lightHead label{font-size:12px}
+.lightHead button{font-size:12px}
+#streamStatus{font-variant-numeric:tabular-nums}
+#fxHint{font-size:13px}
+.fileState{color:#99dfb6}
+#steps:empty{display:none}
+@media(max-height:760px){
+ #kb{max-width:680px}
+ #board.home #kb{max-width:725px}
+ #board.home{padding-block:17px 12px}
+}
+#board.home+div .homeNotes{padding-bottom:8px}
+#lightStatus{margin-left:auto}
+#autoLight{vertical-align:middle}
+#profileName,#targetValue{max-width:100%}
+#kb button.mapped:after{content:"";display:block;position:absolute;right:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#ff9352}
+#kb button.sel.mapped:after{background:#111}
+#diagnosticLog{white-space:pre-wrap;word-break:break-word;font-size:13px;color:#cdd1de;line-height:1.75}
+
+/* Settings shows everyday actions first. Technical information stays in diagnostics. */
+.settingsView{max-width:828px}
+.settingsView header{margin:5px 0 19px}
+.settingsView #guide{margin-bottom:16px}
+.settingsView,aside,#topbar{-webkit-user-select:none;user-select:none}
+.settingsView #usbDetails,.settingsView #notice,#diagnosticLog,input,textarea{-webkit-user-select:text;user-select:text}
+.settingsBlock{border:1px solid #333640;border-radius:15px;padding:0 21px;background:#1b1d24;margin-bottom:18px}
+.settingLine,.settingGroup>summary,.optionLine{display:flex;align-items:center;gap:16px;min-height:82px;padding:15px 0}
+.settingLine+.settingLine,.settingGroup+.settingGroup,.optionLine+.optionLine{border-top:1px solid #30323b}
+.settingIcon{display:grid;place-items:center;background:#282a33;color:#c1c6d2;flex:none;border-radius:11px;width:40px;height:40px}
+.settingIcon .icon{width:21px;height:21px}
+.settingText{display:flex;align-items:flex-start;flex:1;min-width:0;flex-direction:column;gap:3px}
+.settingText strong{color:#f1f2f6;font-size:15px;font-weight:560}
+.settingText small{font-size:13px;line-height:1.5;color:#a9adbb}
+.essentials{background:linear-gradient(116deg,#20232b,#1b1d24)}
+#connectionSummary .settingIcon{background:#402e22;color:#ffae74}
+#connectionSummary.connected .settingIcon{background:#1e3933;color:#7de5b4}
+#connectionSummary.connected #connectionTitle::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#70dbad;vertical-align:2px;margin-left:9px}
+#syncClock:not(:disabled){color:#ffb37d;background:#3c2d25;border-color:#745038}
+#syncClock:not(:disabled):hover{background:#503627}
+.settingLine button{min-width:107px}
+.settingGroup>summary{list-style:none;min-height:77px;outline-offset:-3px}
+.settingGroup>summary::-webkit-details-marker{display:none}
+.settingGroup>summary:hover strong,.settingGroup[open]>summary strong{color:#ffb17c}
+.settingGroup>summary:hover .settingIcon,.settingGroup[open]>summary .settingIcon{color:var(--accent);background:#382c26}
+.settingGroup>summary>.icon{color:#9399a7;margin-right:4px;transition:transform .14s}
+.settingGroup[open]>summary>.icon{transform:rotate(90deg);color:var(--accent)}
+.settingGroup[open]>summary small{display:none}
+.settingControls{margin:0 0 18px 56px;padding:0 16px;border-radius:10px;background:#15171d}
+.optionLine{min-height:58px;padding:13px 0;color:#e2e4ed}
+.optionLine .settingText strong{font-size:14px}
+.optionLine>select,.optionLine>input,.optionLine>button{margin-left:auto}
+.optionLine input[role=switch]{appearance:none;width:36px;height:21px;background:#454854;border-radius:14px;cursor:pointer;margin-right:0;position:relative}
+.optionLine input[role=switch]::before{content:'';position:absolute;top:3px;left:3px;background:#fff;width:15px;height:15px;border-radius:50%;transition:transform .15s}
+.optionLine input[role=switch]:checked{background:#ec873a}
+.optionLine input[role=switch]:checked::before{transform:translateX(15px)}
+#loginNote:not(:empty){display:block;color:#ffb17c;padding-bottom:14px}
+.settingsSave{border-top:1px solid #343640;padding:15px 0}
+.settingsSave small{flex:1;min-width:210px;line-height:1.55}
+#connectionDetails .settingControls{padding-block:15px}
+#usbDetails{line-height:1.9;font-size:13px}
+.dangerAction{color:#ffafa2;border-color:#694340}
+.offlineHint{margin-bottom:17px}
+@media(max-height:710px){
+ .settingsView header{margin:0 0 12px}
+ .settingsBlock{margin-bottom:12px}
+ .settingLine,.settingGroup>summary{min-height:65px;padding-block:10px}
+ .settingIcon{height:35px;width:35px}
+}
+#settingsPage .settingsBlock:last-child{margin-bottom:0}
+.settingGroup>summary:focus-visible{outline:2px solid var(--accent);border-radius:8px}
+.settingGroup{scroll-margin-block:12px}

@@ -1,0 +1,455 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>F98 Studio</title>
+<style>
+<!-- Studio.css -->
+<!-- SmallScreen.css -->
+<!-- Refresh.css -->
+</style>
+<aside>
+ <div class=brand><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden=true><rect width="14" height="14" rx="4"/><rect x="18" width="14" height="14" rx="4"/><rect y="18" width="14" height="14" rx="4"/><path d="M25 16.5L27.5 22L33 25L27.5 27.5L25 33L22.5 27.5L17 25L22.5 22Z"/></svg>F98 Studio</div>
+ <nav id=nav aria-label="功能分类"></nav>
+ <div class=device><button class=ghost onclick="help()">使用帮助</button><small id=foot></small></div>
+</aside>
+<dialog id=dialog></dialog>
+<main>
+<div class=row id=topbar><strong>F98 Pro V3</strong><button id=connection hidden title="连接详情">检测中</button>
+ <select id=linkMode hidden aria-label="连接方式" onchange="changeLink()"><option value=usb>USB 有线</option><option value=rf>2.4G 接收器</option></select>
+ <select id=profile aria-label="本地配置" onchange="switchP(+this.value)"><option value="0">配置 1</option><option value="1">配置 2</option><option value="2">配置 3</option></select>
+ <button id=manage onclick="manageProfiles()">管理配置</button>
+ <input hidden type=file id=restore accept=".json" onchange="restoreFile(this)">
+</div>
+<div class=workspace>
+<header><h1 id=heading></h1><button id=help class=ghost onclick="help()" aria-controls=guide>怎么用</button>
+<div class="row push" id=screenActions hidden>
+ <button onclick="blankScreen()">新建画布</button>
+ <button onclick="$('fileTFT').click()">导入图片或 GIF</button>
+ <input type=file id=fileTFT hidden accept="image/gif,image/png,image/jpeg" onchange="importScreen(this)">
+ </div></header><p id=intro></p>
+<div id=guide hidden></div>
+<div id=board><div id=kb></div></div><div id=body></div><div id=notice role=status></div>
+</div></main>
+<script>
+// TFT.bundle.js
+</script><script>
+const keys=[[41, "Esc", 44, 33, 30, 30], [58, "F1", 89, 33, 30, 30], [59, "F2", 126, 33, 30, 30], [60, "F3", 163, 33, 30, 30], [61, "F4", 200, 33, 30, 30], [62, "F5", 247, 33, 30, 30], [63, "F6", 284, 33, 30, 30], [64, "F7", 321, 33, 30, 30], [65, "F8", 358, 33, 30, 30], [66, "F9", 405, 33, 30, 30], [67, "F10", 443, 33, 30, 30], [68, "F11", 480, 33, 30, 30], [69, "F12", 517, 33, 30, 30], [76, "Del", 565, 33, 30, 30], [53, "~`", 44, 83, 30, 30], [30, "!1", 79, 83, 30, 30], [31, "@2", 116, 83, 30, 30], [32, "#3", 153, 83, 30, 30], [33, "$4", 190, 83, 30, 30], [34, "%5", 228, 83, 30, 30], [35, "^6", 265, 83, 30, 30], [36, "&7", 302, 83, 30, 30], [37, "*8", 340, 83, 30, 30], [38, "(9", 377, 83, 30, 30], [39, ")0", 414, 83, 30, 30], [45, "_-", 452, 83, 30, 30], [46, "+=", 489, 83, 30, 30], [42, "Backspace", 527, 83, 68, 30], [83, "Num", 619, 83, 30, 30], [84, "//", 656, 83, 30, 30], [85, "*", 693, 83, 30, 30], [86, "-", 730, 83, 30, 30], [43, "Tab", 44, 120, 48, 30], [20, "Q", 99, 120, 30, 30], [26, "W", 136, 120, 30, 30], [8, "E", 173, 120, 30, 30], [21, "R", 210, 120, 30, 30], [23, "T", 247, 120, 30, 30], [28, "Y", 284, 120, 30, 30], [24, "U", 322, 120, 30, 30], [12, "I", 359, 120, 30, 30], [18, "O", 396, 120, 30, 30], [19, "P", 434, 120, 30, 30], [47, "{[", 471, 120, 30, 30], [48, "}}", 508, 120, 30, 30], [49, "|\\", 545, 120, 50, 30], [95, "7", 619, 120, 30, 30], [96, "8", 656, 120, 30, 30], [97, "9", 693, 120, 30, 30], [87, "+", 730, 120, 30, 68], [57, "CapsLock", 44, 158, 57, 30], [4, "A", 108, 158, 30, 30], [22, "S", 145, 158, 30, 30], [7, "D", 182, 158, 30, 30], [9, "F", 219, 158, 30, 30], [10, "G", 257, 158, 30, 30], [11, "H", 294, 158, 30, 30], [13, "J", 331, 158, 30, 30], [14, "K", 368, 158, 30, 30], [15, "L", 406, 158, 30, 30], [51, ":;", 443, 158, 30, 30], [52, "\"'", 480, 158, 30, 30], [40, "Enter", 518, 158, 77, 30], [92, "4", 619, 158, 30, 30], [93, "5", 656, 158, 30, 30], [94, "6", 693, 158, 30, 30], [225, "Shift_L", 44, 195, 75, 30], [29, "Z", 126, 195, 30, 30], [27, "X", 163, 195, 30, 30], [6, "C", 200, 195, 30, 30], [25, "V", 238, 195, 30, 30], [5, "B", 275, 195, 30, 30], [17, "N", 312, 195, 30, 30], [16, "M", 350, 195, 30, 30], [54, ",<", 387, 195, 30, 30], [55, ".>", 424, 195, 30, 30], [56, "/?", 461, 195, 30, 30], [229, "Shift_R", 499, 195, 58, 30], [82, "\u2191", 572, 203, 30, 30], [89, "1", 619, 195, 30, 30], [90, "2", 656, 195, 30, 30], [91, "3", 693, 195, 30, 30], [88, "Enter", 730, 195, 30, 67], [224, "Ctrl_L", 44, 232, 38, 30], [227, "Win_L", 89, 232, 38, 30], [226, "Alt_L", 134, 232, 38, 30], [44, "Space", 182, 232, 226, 30], [230, "Alt_R", 415, 232, 30, 30], [175, "Fn", 452, 232, 30, 30], [228, "Ctrl_R", 489, 232, 30, 30], [80, "\u2190", 535, 240, 30, 30], [81, "\u2193", 572, 240, 30, 30], [79, "\u2192", 609, 240, 30, 30], [98, "0", 656, 232, 30, 30], [99, ".", 693, 232, 30, 30]], $=x=>document.getElementById(x), native=window.webkit?.messageHandlers?.studio
+$('linkMode').hidden=!native
+$('connection').hidden=!native
+let wireless=false,locationID=0,outputSize=0
+let usbInfo=null,usbTest=null
+function wiredStatus(s){
+ if(wireless)return
+ if(usbInfo&&!s.tested&&['port','scanned','present','ambiguous','keyboard','control','screen'].every(k=>s[k]===usbInfo[k]))return
+ if(!usbInfo||['port','scanned','present','ambiguous','keyboard','control','screen'].some(k=>s[k]!==usbInfo[k]))usbTest=null
+ usbInfo=s
+ if(s.tested)usbTest=s
+ showConnection();paintHint();lightConnection();screenConnection()
+}
+function showConnection(){
+ const el=$('connection'),s=usbInfo,t=usbTest
+ let state='检测中',ok=false
+ if(wireless){
+  ok=!!locationID
+  state=ok?'接收器已连接':'未检测到接收器'
+ }else if(s){
+  ok=s.scanned&&s.present&&!s.ambiguous&&s.keyboard&&s.control&&s.screen&&(!t||(!t.controlError&&!t.screenError&&t.length===64))
+  state=!s.scanned?'检测失败':s.ambiguous?'设备不唯一':!s.present?'USB 未连接':
+   !s.keyboard||!s.control||!s.screen?'接口不完整':!ok?'接口检测异常':'F98Pro V3 已连接'
+ }
+ el.textContent=state
+ el.classList.toggle('ready',ok)
+ settingsStatus(ok)
+ if($('applyDevice'))$('applyDevice').disabled=!lightTarget()
+ if(wireless||!$('usbDetails'))return
+ const err=n=>'0x'+n.toString(16).toUpperCase().padStart(8,'0')
+ let msg='正在检测 USB 设备…'
+ if(s){
+  if(!s.scanned)msg='无法访问 macOS HID 服务。'
+  else if(s.ambiguous)msg='检测到多个接口或无法确认端口，请只连接一把 F98Pro V3。'
+  else if(!s.present)msg='未找到键盘。请切换到有线模式，并确认 USB 线支持数据传输。'
+  else{
+   const ctl=!s.control?'未匹配':!t?'已识别':t.controlError?'读取失败 '+err(t.controlError):
+    t.length===64?'已读取 64 字节':'长度异常 · '+t.length+' 字节'
+   const screen=!s.screen?'未匹配':!t?'已识别':t.screenError?'打开失败 '+err(t.screenError):'已打开 · 输出 4096 字节'
+   msg='AULA-F98Pro V3  ·  USB  0C45:800A\n键盘输入　'+(s.keyboard?'已识别':'未识别')+
+    '\n控制接口　FF13　'+ctl+'\n屏幕接口　FF68　'+screen
+  }
+ }
+ $('usbDetails').textContent=msg
+}
+function refreshUSB(){
+ if(native&&!wireless&&!busy&&!liveActive&&!livePending)native.postMessage('usb:status')
+}
+
+function changeLink(){
+ lightValues=null
+ wireless=$('linkMode').value==='rf';locationID=0;outputSize=0;render()
+ usbInfo=usbTest=null;showConnection()
+ if(wireless)native.postMessage('rf:check');else refreshUSB()
+}
+function foundReceiver(port,width){
+ if(!wireless)return
+ locationID=port;outputSize=width;showConnection();lightConnection();paintHint()
+ if(tab!==5)notify(!port?'未检测到接收器，请检查连接。':width===32?'接收器已连接。':'此接收器暂不支持写入。')
+}
+const codes={};function fill(n,s){s.split(' ').forEach((x,i)=>codes[i+n]=x)}
+fill(4,'abcdefghijklmnopqrstuvwxyz'.split('').join(' ')+' 1 2 3 4 5 6 7 8 9 0 return_or_enter escape delete_or_backspace tab spacebar hyphen equal_sign open_bracket close_bracket backslash non_us_pound semicolon quote grave_accent_and_tilde comma period slash caps_lock')
+fill(58,'f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 print_screen scroll_lock pause insert home page_up delete_forward end page_down right_arrow left_arrow down_arrow up_arrow keypad_num_lock keypad_slash keypad_asterisk keypad_hyphen keypad_plus keypad_enter keypad_1 keypad_2 keypad_3 keypad_4 keypad_5 keypad_6 keypad_7 keypad_8 keypad_9 keypad_0 keypad_period')
+fill(224,'left_control left_shift left_option left_command right_control right_shift right_option right_command')
+const lbl={42:'⌫',44:'Space',48:']',57:'Caps',79:'→',80:'←',81:'↓',82:'↑',84:'/',88:'↵',224:'Ctrl',225:'Shift',226:'Alt',227:'Win',228:'Ctrl',229:'Shift',230:'Alt'}
+keys.forEach(([id,n])=>lbl[id]??=n)
+const media=['volume_increment','volume_decrement','mute','play_or_pause','scan_next_track','scan_previous_track']
+;['音量 +','音量 −','静音','播放 / 暂停','下一首','上一首'].forEach((n,i)=>lbl[300+i]=n)
+const mods=['left_command','left_option','left_control','left_shift'],mNames=['⌘','⌥','⌃','⇧']
+let data=[{},{},{}],idx=0,tab=8,key=57,steps=[],layer=0
+const recentIssues=[]
+function trackIssue(s){
+ if(!/应答|失败|写入错误|中止|异常|超时|设备拒绝/.test(s)||/全部数据已应答|已应答 [0-9]/.test(s))return
+ recentIssues.unshift(new Date().toLocaleTimeString()+'　'+s.slice(0,200))
+ recentIssues.length=Math.min(8,recentIssues.length)
+}
+const p=()=>data[idx],slot=()=>key+layer*1000,notify=s=>{trackIssue(s);if($('notice').textContent!==s)$('notice').textContent=s}
+const validCode=n=>Number.isInteger(n)&&(Object.hasOwn(codes,n)||n>=300&&n<306||Object.hasOwn(extraNames,n))
+let recording=false,down=new Map(),cursor=-1
+const domCodes={Enter:40,Escape:41,Backspace:42,Tab:43,Space:44,Minus:45,Equal:46,BracketLeft:47,BracketRight:48,Backslash:49,Semicolon:51,Quote:52,Backquote:53,Comma:54,Period:55,Slash:56,CapsLock:57,Insert:73,Home:74,PageUp:75,Delete:76,End:77,PageDown:78,ArrowRight:79,ArrowLeft:80,ArrowDown:81,ArrowUp:82,NumLock:83,NumpadDivide:84,NumpadMultiply:85,NumpadSubtract:86,NumpadAdd:87,NumpadEnter:88,Numpad0:98,NumpadDecimal:99}
+for(let i=0;i<26;i++)domCodes['Key'+String.fromCharCode(65+i)]=4+i
+for(let i=1;i<=12;i++)domCodes['F'+i]=57+i
+for(let i=1;i<=10;i++){domCodes['Digit'+i%10]=29+i;if(i<10)domCodes['Numpad'+i]=88+i}
+function validSlot(k){return keys.some(a=>a[0]!==175&&[String(a[0]),String(a[0]+1000)].includes(k))}
+function validStep(x){
+ if(!Array.isArray(x)||x.length<2||x.length>5||!validCode(x[0])||!Number.isInteger(x[1])||x[1]<0||x[1]>=16)return false
+ if(x.length>2&&(!Number.isInteger(x[2])||x[2]<0||x[2]>5000))return false
+ if(x.length>3&&(!Number.isInteger(x[3])||x[3]<0||x[3]>60000))return false
+ return x[0]>=320&&x[0]<=323?x.length===5&&validTarget(x[0],x[4]):x.length<=4
+}
+function validSequence(v){return Array.isArray(v)&&v.length>0&&v.length<=128&&v.every(validStep)}
+function validCount(n){return Number.isInteger(n)&&n>=1&&n<=255}
+function validProfile(o){
+ if(!o||o.constructor!==Object)return false
+ return Object.entries(o).every(([k,v])=>{
+  if(k==='backlight')return Array.isArray(v)&&v.length===6&&v.slice(0,3).every((item,i)=>Number.isInteger(item)&&item>=0&&item<=[19,5,5][i])&&/^#[a-fA-F0-9]{6}$/.test(v[3])&&typeof v[4]==='boolean'&&typeof v[5]==='boolean'
+  if(k==='system')return validSystem(v)
+  if(k==='library')return Array.isArray(v)&&v.length<=100&&v.every(x=>x&&typeof x.name==='string'&&x.name.length<=32&&validSequence(x.steps)&&validCount(x.cycles)&&Number.isInteger(x.mode)&&x.mode>=0&&x.mode<=4)
+  if(k==='play')return v&&v.constructor===Object&&Object.entries(v).every(([id,n])=>validSlot(id)&&Array.isArray(o[id])&&Number.isInteger(n)&&n>=0&&n<=4)
+  if(k==='label')return typeof v==='string'&&v.trim().length>0&&v.length<=22
+  if(k==='cycles')return v&&v.constructor===Object&&Object.entries(v).every(([key,n])=>validSlot(key)&&validCount(n)&&Array.isArray(o[key]))
+  if(k==='paint')return v&&v.constructor===Object&&Object.entries(v).every(([id,c])=>keys.some(a=>String(a[0])===id)&&typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c))
+  return validSlot(k)&&validSequence(v)
+ })
+}
+function check(d){return Array.isArray(d)&&d.length===3&&d.every(validProfile)}
+// Panels.js
+// Home.js
+// Board.js
+// Patterns.js
+function macroUI(){
+ const play=p().play?.[slot()]??(p().cycles?.[slot()]>1?3:1)
+ return `<div class="quick row">
+ <label>按住 <input type=number id=hold min=0 max=5000 value=0> ms</label>
+ <label>间隔 <input type=number id=gap min=0 max=60000 value=10> ms</label>
+ <label><input id=trackGap type=checkbox checked>记录间隔</label><button id=recorder onclick="toggleRec()">开始录制</button>
+ <button onclick="exportSeq()">导出宏</button><button onclick="$('importMacro').click()">导入宏</button>
+ <input type=file hidden id=importMacro accept=".json" onchange="loadSeq(this)"></div>
+ <div id=steps></div><div class=quick>
+ <button onclick="insertStep(0)">上方插入</button><button onclick="insertStep(1)">下方插入</button><button onclick="replaceStep()">替换选中</button><button onclick="moveStep(-1)">前移</button><button onclick="moveStep(1)">后移</button><button onclick="removeStep()">删除一步</button><button onclick="steps=[];cursor=-1;showSteps()">清空草稿</button></div>
+ <div class=row><select id=playMode aria-label="播放方式" onchange="updateMode()">${['松开停止','播放一次','再按停止','固定次数','点按播放'].map((v,i)=>'<option value='+i+(i===play?' selected':'')+'>'+v+'</option>').join('')}</select>
+ <label>循环 <input id=cycles type=number min=1 max=255 value="${p().cycles?.[slot()]||1}"> 次</label>
+ <input type=text id=macroName placeholder="宏名称" maxlength=32><button class=primary onclick="commitMacro()">保存序列</button></div>
+ <div class=quick><small>宏库</small><select id=macroList aria-label="宏库">${(p().library||[]).map((m,i)=>'<option value='+i+'>'+esc(m.name)+'</option>').join('')||'<option value="">尚无已命名的宏</option>'}</select>
+ <button onclick="useMacro()">载入</button><button onclick="storeMacro()">存入宏库</button><button onclick="removeMacro()">删除</button></div>
+ <small>仅在录制按钮聚焦时记录，请勿输入密码。录制鼠标动作时在按钮上按左、中、右键，Esc 停止。最多 128 步，板载容量按全部宏计算。</small>`
+}
+function updateMode(){$('cycles').disabled=$('playMode').value!=='3'}
+function insertStep(after){
+ const v=stepValue();if(!v)return
+ if(steps.length>=128)return notify('最多 128 步。')
+ cursor=cursor<0?steps.length:cursor+after;steps.splice(cursor,0,v);showSteps()
+}
+function useMacro(){
+ const m=p().library?.[+$('macroList').value]
+ if(!m)return
+ steps=structuredClone(m.steps);cursor=-1;$('macroName').value=m.name;$('cycles').value=m.cycles;$('playMode').value=m.mode;updateMode();showSteps()
+}
+function storeMacro(){
+ const name=$('macroName').value.trim(),cycles=$('cycles').valueAsNumber,mode=+$('playMode').value
+ if(!name||!validSequence(steps)||!validCount(cycles))return notify('请填写宏名称，检查序列和次数。')
+ const library=p().library??=[]
+ let i=library.findIndex(x=>x.name===name)
+ if(i<0)i=library.length
+ if(i>=100)return notify('每套配置最多存储 100 个宏。')
+ library[i]={name,steps:structuredClone(steps),cycles,mode};save();render();$('macroList').value=i;useMacro();notify('已存入当前配置的宏库。')
+}
+function removeMacro(){
+ const i=$('macroList').value
+ if(i===''||!confirm('从宏库移除所选宏？已经绑定的按键保持不变。'))return
+ p().library.splice(+i,1);save();render()
+}
+let releasedAt=0
+function recordPress(code,id,mask){
+ if(steps.length>=128){stopRec();return notify('已达到 128 步上限。')}
+ const now=performance.now()
+ if(steps.length&&releasedAt&&$('trackGap').checked)steps.at(-1)[3]=Math.min(60000,Math.max(0,Math.round(now-releasedAt)))
+ const gap=Math.min(60000,Math.max(0,Math.round(+$('gap').value||0)))
+ down.set(code,[steps.length,now]);cursor=steps.length;steps.push([id,mask,0,gap]);showSteps()
+}
+function recordRelease(code){
+ const entry=down.get(code)
+ if(!entry)return
+ down.delete(code);releasedAt=performance.now();steps[entry[0]][2]=Math.max(1,Math.min(5000,Math.round(releasedAt-entry[1])))
+ showSteps()
+}
+function prepareRecorder(){
+ const b=$('recorder')
+ b.oncontextmenu=e=>e.preventDefault()
+ b.onpointerdown=e=>{if(recording&&e.button<=2){e.preventDefault();b.setPointerCapture(e.pointerId);recordPress('mouse'+e.button,[310,312,311][e.button],0)}}
+ b.onpointerup=e=>{if(recording)recordRelease('mouse'+e.button)}
+ b.onclick=e=>{if(!recording||e.detail===0)toggleRec()}
+ updateMode()
+}
+function toggleRec(){
+ if(recording){stopRec();return}
+ let b=$('recorder');b.focus()
+ if(document.activeElement!==b)return
+ recording=true;releasedAt=0;b.classList.add('on');b.textContent='停止录制 · Esc'
+ b.onkeydown=recordDown;b.onkeyup=recordUp;b.onblur=stopRec;window.addEventListener('blur',stopRec)
+ notify('正在录制按键和按住时长。请勿输入密码。系统拦截的快捷键无法录制。')
+}
+function stopRec(){
+ if(!recording)return
+ recording=false;down.clear();window.removeEventListener('blur',stopRec)
+ let b=$('recorder');if(b){b.onkeydown=b.onkeyup=b.onblur=null;b.classList.remove('on');b.textContent='开始录制'}
+ notify('录制停止，草稿尚未保存。')
+}
+function recordDown(e){
+ if(!recording)return
+ e.preventDefault();e.stopPropagation()
+ if(e.code==='Escape'){stopRec();return}
+ let id=domCodes[e.code]
+ if(!id||e.repeat||down.has(e.code))return
+ recordPress(e.code,id,+e.metaKey+2*e.altKey+4*e.ctrlKey+8*e.shiftKey)
+}
+function recordUp(e){e.preventDefault();recordRelease(e.code)}
+function editStep(i){
+ cursor=i;let [id,mask,ms]=steps[i];$('dest').value=id;$('hold').value=ms||0;$('gap').value=steps[i][3]??10
+ mods.forEach((_,j)=>$('m'+j).checked=!!(mask>>j&1));showSteps()
+}
+function stepValue(){
+ let x=combo(),ms=$('hold').valueAsNumber
+ if(!Number.isInteger(ms)||ms<0||ms>5000){notify('请输入 0 至 5000 毫秒的整数。');return null}
+ const gap=$('gap').valueAsNumber
+ if(!Number.isInteger(gap)||gap<0||gap>60000){notify('间隔范围为 0 到 60000 毫秒。');return null}
+ return [...x,ms,gap]
+}
+function addStep(){
+ let x=stepValue();if(!x)return
+ if(steps.length>=128)return notify('最多 128 步')
+ cursor=steps.length;steps.push(x);showSteps()
+}
+function replaceStep(){let x=stepValue();if(cursor>=0&&x){steps[cursor]=x;showSteps()}}
+function moveStep(d){if(cursor<0||!steps[cursor+d])return;let i=cursor;cursor+=d;[steps[i],steps[cursor]]=[steps[cursor],steps[i]];showSteps()}
+function removeStep(){if(!steps.length)return;steps.splice(cursor<0?steps.length-1:cursor,1);cursor=-1;showSteps()}
+function showSteps(){
+ $('steps').innerHTML=steps.map((s,i)=>'<button class="'+(i===cursor?'on':'')+'" onclick="editStep('+i+')">'+(i+1)+'　'+esc(desc(s))+' · '+(s[2]||10)+' ms / '+(s[3]??10)+' ms'+'</button>').join('')||'尚未添加按键'
+}
+function commitMacro(){
+ let n=$('cycles').valueAsNumber
+ if(!validSequence(steps)||!validCount(n))return notify('请添加至少一步，循环次数为 1 至 255 的整数。')
+ bind(steps,+$('playMode').value===3?n:1,+$('playMode').value)
+}
+function exportSeq(){
+ let cycles=$('cycles').valueAsNumber
+ if(!validSequence(steps)||!validCount(cycles))return notify('请先检查步骤和循环次数。')
+ out('macroF',{format:'F98-1',steps,cycles,mode:+$('playMode').value})
+}
+async function loadSeq(el){
+ try{
+  let m=JSON.parse(await el.files[0].text())
+  if(m.format!=='F98-1'||!validSequence(m.steps)||!validCount(m.cycles))throw Error()
+  steps=m.steps;cursor=-1;$('cycles').value=m.cycles;$('playMode').value=[0,1,2,3,4].includes(m.mode)?m.mode:(m.cycles>1?3:1);updateMode();showSteps();notify('导入到草稿，请检查各步后保存。')
+ }catch{notify('无法导入，请使用 F98 Studio 宏文件。')}el.value=''
+}
+function outputs(n,v){
+ const cycles=p().cycles?.[n]||1
+ if([0,2,4].includes(p().play?.[n]))throw Error('按住、开关和点按播放需要板载宏。')
+ if(v.some(x=>x[3]>0))throw Error('精准间隔请使用板载宏。将间隔设为 0 后可导出 Mac 规则。')
+ if(cycles*v.length>4096)throw Error('宏过长，请减少循环次数。')
+ const one=v.flatMap(([id,m,ms,gap,path])=>{
+  if(isHost(id))return [hostRule(id,path)]
+  if(id===307)return [{key_code:'vk_none'}]
+  if(id>=310&&id<=315){
+   const dest={pointing_button:'button'+[1,2,3,1,4,5][id-310]}
+   return id===313?[dest,dest]:[dest]
+  }
+  if(id===316||id===317)return [{mouse_key:{vertical_wheel:id===316?-32:32}}]
+  let action
+  if(id<300)action={key_code:codes[id]}
+  else if(id<=306)action={consumer_key_code:media[id-300]}
+  else throw Error('应用和浏览器控制键请用板载写入。')
+  return [{...action,modifiers:mods.filter((_,i)=>m>>i&1),repeat:v.length===1&&cycles===1&&!ms,...ms?{hold_down_milliseconds:ms}:{}}]
+ })
+ const result=Array.from({length:cycles},()=>one).flat()
+ if(result.at(-1)?.hold_down_milliseconds)result.push({key_code:'vk_none'})
+ return result
+}
+
+function save(){if(native)native.postMessage('save'+JSON.stringify(data));else try{localStorage.setItem('f98v1',JSON.stringify(data))}catch{notify('浏览器未保留配置，请手动导出。');return false}}
+function load(d){if(check(d)){drafts=[];data=d;lightValues=null;switchP(idx)}else notify('配置格式不兼容。')}
+function switchP(n){if(busy)return;stopRec();cursor=-1;if(n!==idx)lightValues=null;idx=n;steps=structuredClone((p()[slot()]||[]).filter(([n])=>n<307||n>=310&&n<=312));render()}
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+const name=n=>(n>=83&&n<=99?'小键盘 ':'')+(({224:'左 Ctrl',225:'左 Shift',226:'左 Alt',227:'左 Win',228:'右 Ctrl',229:'右 Shift',230:'右 Alt',231:'右 Win'})[n]||lbl[n]||codes[n]),desc=([n,m])=>mNames.filter((_,i)=>m>>i&1).join('')+name(n)
+function draw(){
+ $('kb').innerHTML='<div id=lcd>F98 • 0'+(idx+1)+'</div><div id=dial></div>'
+ for(let [id,n,x,y,w,h] of keys){
+ const el=document.createElement('button');el.textContent=lbl[id];el.id='k'+id
+ el.style.cssText='left:'+(x-32)/7.4+'%;top:'+(y-12)/2.7+'%;width:'+w/7.4+'%;height:'+h/2.7+'%'
+
+ const seq=p()[id+1000*layer];el.title=seq?seq.map(desc).join(' → '):lbl[id]
+ if(tab<2){el.className=(id===key?'sel ':'')+(seq?'mapped':'');el.disabled=id===175}
+ if(tab===3)paintEvents(el,id)
+ else if(tab<2)el.onclick=()=>{if(id!==175){key=id;switchP(idx)}}
+ else el.tabIndex=-1
+ $('kb').append(el)
+ }
+ const lcd=$('lcd')
+ lcd.setAttribute('role','button');lcd.tabIndex=0;lcd.title='更换小屏动图'
+ lcd.onclick=()=>go(4)
+ lcd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(4)}}
+}
+function combo(){return [+$('dest').value,mods.reduce((v,_,i)=>v+($('m'+i).checked?1<<i:0),0)]}
+function bind(seq,count=1,play=null){
+ if(play!==null)(p().play??={})[slot()]=play;else if(p().play)delete p().play[slot()]
+ if(count>1)(p().cycles??={})[slot()]=count;else if(p().cycles)delete p().cycles[slot()];if(seq.length)p()[slot()]=seq.slice();else delete p()[slot()];save();switchP(idx);notify('配置草稿已更新。请在下方应用或导出规则。')}
+function render(){
+ cancelLight();lightPort=0;lightLast='';closeVisual()
+ leaveScreen()
+ notify('');navigation()
+ $('board').hidden=[4,5,9].includes(tab);$('board').className=tab===8?'home':''
+ draw()
+ $('body').innerHTML=tab===8?homeUI():tab===9?statsUI():tab>=6?liveUI():tab<2?keysUI():tab===2?lightUI():tab===3?patternUI():
+ tab===4?screenUI():settingsUI()
+ if(tab===4)mountScreen()
+ if(tab===8)mountHome()
+ if(tab===9)statsTick()
+ if(tab===5)$('language').value=locale
+ if(tab===5&&native)native.postMessage('desktop:get')
+ if(tab<2){
+  if(!tab)$('targetValue').value=p()[slot()]?.[0]?.[4]||''
+  targetChanged()
+ }
+ if(tab===1){showSteps();prepareRecorder()}
+ if(tab===2)initLight()
+ if(tab===3)syncPaint()
+ if(native)showConnection()
+}
+function clearKeys(){native.postMessage(wireless?'rfd:':'hid:')}
+function direct(){
+ let pairs=''
+ for(let [n,v] of Object.entries(p())){
+ if(!validSlot(n))continue
+ if(p().play?.[n]!=null||p().cycles?.[n]||v[0][2]||+n>=1000||v.length!==1||v[0][1]||v[0][0]>=300)return notify('此配置含组合键、媒体键或宏。请安装到 Karabiner 规则库。')
+ pairs+=n+':'+v[0][0]+';'
+ }
+ if(pairs)native.postMessage((wireless?'rfd:':'hid:')+pairs);else notify('请先保存一个单键映射。')
+}
+function rules(){
+ if(wireless&&!locationID)throw Error('请先在「连接与设置」检测接收器。')
+ const device=wireless?{vendor_id:1452,product_id:591,location_id:locationID,is_keyboard:true,is_built_in_keyboard:false}:{vendor_id:3141,product_id:32778,is_keyboard:true,is_built_in_keyboard:false}
+ const entries=Object.entries(p()).filter(([k])=>validSlot(k)).sort((a,b)=>+b[0]-a[0])
+ if(!entries.length)throw Error('请先保存一个按键映射。')
+ if(entries.some(([k,v])=>v.some(x=>isHost(x[0])))&&!confirm('规则中包含应用、文件、网站、文字或电源动作。请确认已核对导入内容及目标。'))throw Error('已取消。')
+ if(entries.some(([n])=>+n>=1000)&&(p()[228]||p()[1228]))throw Error('组合层需要保留右 Ctrl，请先恢复右 Ctrl。')
+ return {title:'F98 Studio',rules:[{description:'F98 Studio · '+(wireless?'2.4G':'USB')+' · '+(idx+1),manipulators:entries.map(([n,v])=>({type:'basic',from:{key_code:codes[n%1000],modifiers:+n>=1000?{mandatory:['right_control'],optional:['any']}:{optional:['any']}},conditions:[{type:'device_if',identifiers:[device]}],to:outputs(n,v)}))}]}
+}
+function out(n,d){let s=JSON.stringify(d);if(s.length>16000000)throw Error('规则文件过大，请减少循环次数。');if(native){native.postMessage(n+s);return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='F98-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function install(){try{
+ let entries=Object.entries(p()).filter(([n])=>validSlot(n))
+ let duration=entries.reduce((max,[n,v])=>Math.max(max,(p().cycles?.[n]||1)*v.reduce((t,x)=>t+(x[2]||0),0)),0)
+ if(duration>30000&&!confirm('有按键的累计按住时长超过 30 秒，可能长时间阻塞输入。仍要生成规则吗？'))return
+ out((wireless?'radio':'rules')+idx,rules());if(!native)notify('已生成规则。请按页面下方的步骤启用。')}catch(e){notify(e.message)}}
+function backup(){
+ if(drafts.some((d,i)=>d&&!samePaint(d.paint,data[i].paint||{})&&(!samePaint(d.paint,makePattern(0))||d.past.length||data[i].paint))&&!confirm('存在未保存的图案。只导出已保存的配置吗？如需包含图案，请先保存。'))return
+ out('backup',data)
+}
+async function restoreFile(el){try{let d=JSON.parse(await el.files[0].text());if(!check(d))throw Error();if(confirm('替换三套配置和未保存的图案？')){load(d);save()}}catch{notify('请选择 F98 Studio 导出的配置。')}el.value=''}
+// SmallScreen.js
+setInterval(animateLight,50)
+let liveActive=false,livePending=false,liveStart=0,liveCount=0,liveSent=0,liveAckTime=0
+let audioData=null,audioVer=0,visualStart=0,pausedAt=0,playing=false
+// Visual.js
+function liveEnded(msg){
+ liveActive=livePending=false;liveCount=0
+ if(tab===3&&$('previewPaint'))paintHint()
+ if($('liveButton'))$('liveButton').textContent='在键盘上显示'
+ if($('streamStatus'))$('streamStatus').textContent='预览中'
+ if(msg)notify(msg)
+}
+function endStream(){
+ if(native&&(liveActive||livePending))native.postMessage('live:stop')
+ liveEnded('')
+}
+function closeVisual(){
+ stopCapture();endStream();audioVer++;audioData=null;playing=false;pausedAt=0
+}
+function toggleLive(){
+ if(liveActive||livePending){endStream();return}
+ if(!native||tab<6||wireless&&tab!==7)return
+ if(wireless&&!lightTarget())return notify('请先在「连接与设置」中检测 F98 接收器。')
+ if(tab===7&&!audioData&&!captureOn)return notify('请先选择本地文件或开启系统声音。')
+ if(tab===10&&(!captureOn||!grid.length))return notify('请先开始取色并等待画面。')
+ livePending=true;liveAckTime=performance.now();native.postMessage(wireless?'viz:start:'+locationID:'live:start')
+}
+function liveReady(){
+ if(!livePending||wireless&&tab!==7||(tab!==3&&tab<6)){native.postMessage('live:stop');return}
+ livePending=false;liveActive=true;liveCount=0;liveStart=performance.now()+200;liveSent=0
+ if(tab===3){previewFrame();paintHint();return}
+ $('liveButton').textContent='停止传输'
+ if(tab===7&&audioData&&!playing)toggleViz()
+}
+function liveAck(){
+ if(!liveActive)return
+ livePending=false;liveCount++
+ if(tab===3){paintHint();return}
+ $('streamStatus').textContent='已应答 '+liveCount+' 帧'
+}
+function toggleViz(){
+ if(!audioData)return notify('请先选择音频文件。')
+ if(playing){pausedAt=performance.now()-visualStart;playing=false;endStream()}
+ else{visualStart=performance.now()-pausedAt;playing=true}
+ $('playViz').textContent=playing?'暂停':'开始律动'
+}
+async function analyzeFile(f){
+ closeVisual();if(!f)return
+ let revision=audioVer,ctx
+ $('playViz').textContent='开始律动';$('vizTime').textContent=''
+ if(f.size>40*1024*1024)return notify('请选择小于 40 MB 的文件。')
+ try{
+  notify('正在本机分析节奏…')
+  ctx=new OfflineAudioContext(1,1,22050)
+  let song=await ctx.decodeAudioData(await f.arrayBuffer())
+  if(revision!==audioVer)return
+  if(song.duration>600||song.duration<0.1)throw Error()
+  let channels=Array.from({length:Math.min(song.numberOfChannels,2)},(_,i)=>song.getChannelData(i)),samples=Math.round(song.sampleRate/25)
+  let series=new Float32Array(Math.ceil(song.length/samples)),peak=0
+  for(let i=0;i<series.length;i++){
+   let sum=0
+   for(let j=i*samples;j<Math.min(song.length,(i+1)*samples);j++)for(let ch of channels)sum+=ch[j]*ch[j]
+   series[i]=Math.sqrt(sum/(samples*channels.length));peak=Math.max(peak,series[i])
+  }
+  for(let i=0;i<series.length;i++)series[i]/=peak||1
+  audioData=series;notify('分析完成 · '+song.duration.toFixed(1)+' 秒 · 25 次采样 / 秒')
+ }catch{if(revision===audioVer)notify('音频解码失败或时长超出限制。')}
+}
+setInterval(animatePanel,40)
+window.addEventListener('pagehide',closeVisual)
+function stopWhenHidden(){
+ if(captureMode||liveActive||livePending){stopCapture();endStream();notify('窗口已隐藏，已停止采集和灯光传输。')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWhenHidden()})
+
+// Locale.js
+setup();render()
+if(native){
+ native.postMessage('load')
+ refreshUSB()
+ setInterval(()=>{if(!document.hidden)refreshUSB()},3500)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshUSB()})
+}else try{load(JSON.parse(localStorage.getItem('f98v1')||'[{}, {}, {}]'))}catch{}
+</script></html>

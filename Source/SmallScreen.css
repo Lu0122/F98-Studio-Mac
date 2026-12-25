@@ -1,0 +1,49 @@
+#lcd{cursor:pointer}
+#lcd:hover{outline:1px solid var(--accent)}
+.screenLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,32vw,394px);gap:16px;align-items:start}
+.screenLayout section{padding:16px;margin:0;min-width:0}
+.screenLayout h2{margin:0}
+.library>.row{gap:8px}
+#clipCount{font-size:12px;background:#2a2c35;padding:1px 8px;border-radius:10px}
+#categories{display:flex;gap:5px;margin:12px 0}
+#categories button{border:1px solid transparent;background:none;padding:5px 12px;color:#b6b9c5;font-size:13px}
+#categories button:hover{background:#2b2d37}
+#categories [aria-pressed=true],#categories [aria-pressed=true]:hover{border-color:#714831;background:#3f2d24;color:#ffb37d}
+#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 9px;overflow-y:auto;overflow-x:hidden;max-height:max(370px,calc(100vh - 238px));scrollbar-width:thin;scrollbar-color:#555966 transparent;padding:2px;overscroll-behavior:contain}
+#gallery button{position:relative;display:block;font-size:12px;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;background:#24262d;color:#dcdee6;border-radius:9px;padding:5px 5px 7px;line-height:17px;border-color:#373944}
+#gallery button:hover{border-color:#8a8f9d;background:#2c2e37;color:white}
+#gallery button[aria-pressed=true]{border-color:var(--accent);color:#ffba8a;background:#3a2a23;box-shadow:0 0 0 1px var(--accent)}
+#gallery button[aria-pressed=true]::after{content:"✓";position:absolute;top:9px;right:9px;background:#ffa56c;color:#331d11;font-size:13px;font-weight:800;width:18px;height:18px;line-height:18px;border-radius:50%}
+#gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;border-radius:5px;margin-bottom:7px;background:#12141a}
+.screenTitle{flex-wrap:nowrap;margin-bottom:14px;justify-content:space-between}
+.screenTitle h2{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.screenTitle small{white-space:nowrap;font:12px ui-monospace,monospace}
+.bezel{background:#0e0f13;padding:9px;border-radius:12px;border:1px solid #08090b;box-shadow:0 1px #4b4d56,inset 0 1px 4px #000;position:relative}
+#frame{width:100%;display:block;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}
+.viewer:has(details[open]) #frame{cursor:crosshair}
+#loadState{position:absolute;inset:0;background:#131419de;color:#f0f1f6;display:grid;place-items:center;border-radius:10px}
+.player{margin-top:13px;flex-wrap:nowrap}
+#playClip{width:30px;height:30px;line-height:1;padding:0;font-size:13px;border-radius:50%;color:#ffb67c}
+#scrub{flex:1;min-width:0}
+#number,.clipInfo small{font-size:12px;font-variant-numeric:tabular-nums}
+#number{min-width:52px;text-align:right}
+.clipInfo{justify-content:space-between;min-height:32px}
+#undoClip{font-size:12px;padding:4px 6px}
+#undoClip:disabled{visibility:hidden}
+.clipOptions{display:flex;gap:10px;padding:13px 0;border-top:1px solid var(--edge)}
+.clipOptions label{display:flex;flex:1;flex-direction:column;gap:6px;font-size:12px;min-width:0}
+.clipOptions select{color:#f0f0f3;font-size:13px;width:100%}
+#toolsTFT{font-size:13px;border-block:1px solid var(--edge);padding:12px 0}
+#toolsTFT summary:hover{color:var(--accent)}
+#toolsTFT button,#toolsTFT input,#toolsTFT select{font-size:12px;padding:6px 8px}
+#toolsTFT select{padding-right:27px}
+#toolsTFT input[type=number]{width:61px}
+#toolsTFT #ink{padding:0}
+#toolsTFT #artText{background:#131419;border:1px solid var(--edge);border-radius:7px;min-width:80px;width:100px;flex:1}
+#toolsTFT .row{gap:7px;margin:9px 0}
+#toolsTFT small,#screenHint,#percent{display:block;color:var(--muted);font-size:12px;line-height:1.7}
+.screenButtons{margin:16px 0 10px}
+.screenButtons button{flex:1;padding:9px 7px}
+#screenProgress progress{width:100%;margin-top:9px}
+@media(min-width:1350px){#gallery{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1030px){.screenLayout{gap:10px;grid-template-columns:minmax(0,1fr) 314px}.screenLayout section{padding:12px}#categories button{padding:5px 9px}#gallery{gap:9px 6px}}
