@@ -122,7 +122,7 @@ function sendBoard(kind){
   }else if(kind==='colors')payload=matrixText(draft().paint)
   else if(kind==='defaults')payload='reset'
   else return
-  native.postMessage('board:'+(wireless?'rf':'usb')+':'+port+':'+kind+':'+payload)
+  cancelLight();stopPreview();releaseMusic();native.postMessage('board:'+(wireless?'rf':'usb')+':'+port+':'+kind+':'+payload)
  }catch(e){notify(e.message)}
 }
 function systemForm(){return ['winLock','f4Lock','tabLock','fnToggle'].map(x=>+$(x).checked).concat([+$('sleepTime').value,+$('responseLevel').value])}

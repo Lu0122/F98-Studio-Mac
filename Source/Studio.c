@@ -27,6 +27,7 @@ static Obj view,window,delegate;
 #define newObj(s) get(cls(s),"new")
 static void js(const char*script){M(void,Obj,Obj)(view,sel("evaluateJavaScript:completionHandler:"),str(script),NULL);}
 extern void officialPage(void);
+extern void musicBackground(bool),lightingBackground(bool);
 extern void desktopCapture(const char*),chooseTarget(int);
 extern bool studioLock(void),trayClose(void);
 extern void desktopInit(Obj),desktopStats(void),desktopSettings(const char*);
@@ -92,17 +93,25 @@ static void message(Obj self,Obj cmd,Obj controller,Obj message){
   return;
  }
  if(diagnostics){checkBridge(s);return;}
+ if(!strncmp(s,"music:save:",11)){
+  if(strlen(s)<1024)M(void,Obj,Obj)(get(cls("NSUserDefaults"),"standardUserDefaults"),sel("setObject:forKey:"),str(s+11),str("musicOptions"));
+  return;
+ }
+ if(!strcmp(s,"music:bg")||!strcmp(s,"music:fg")){musicBackground(s[6]=='b');return;}
  if(!strcmp(s,"official")){officialPage();return;}
  if(!strncmp(s,"capture:",8)){desktopCapture(s+8);return;}
  if(!strncmp(s,"target:",7)){chooseTarget(atoi(s+7));return;}
  if(!strcmp(s,"stats")){desktopStats();return;}
  if(!strncmp(s,"desktop:",8)){desktopSettings(s+8);return;}
- if(!strncmp(s,"viz:start:",10)){startRadioViz(s+10);return;}
+ if(!strncmp(s,"viz:start:",10)||!strncmp(s,"live:start:",11)||!strncmp(s,"live:music:",11)||!strncmp(s,"live:color:",11)){
+  beginLighting(s);
+  lightingBackground(liveDev&&!strncmp(s,"live:start:",11));
+  return;
+ }
  if(!strncmp(s,"viz:frame:",10)){sendRadioViz(s+10);return;}
- if(!strcmp(s,"live:start")){startLive();return;}
- if(!strcmp(s,"live:stop")){stopLive();return;}
- if(!strncmp(s,"live:frame:",11)){liveFrame(s+11);return;}
- if(liveDev&&strncmp(s,"save",4)&&strncmp(s,"backup",6)){stopLive();js("liveEnded('已停止传输。')");}
+ if(!strcmp(s,"live:stop")){stopLive();lightingBackground(false);return;}
+ if(!strncmp(s,"live:frame:",11)){liveFrame(s+11);if(!liveDev)lightingBackground(false);return;}
+ if(liveDev&&(!strncmp(s,"board:",6)||!strncmp(s,"backlight:",10)||!strncmp(s,"usb:",4)||!strncmp(s,"tft:",4))){stopLive();lightingBackground(false);streamReply("liveEnded('已停止传输。')");}
  if(!strncmp(s,"board:",6)){boardWrite(s+6);return;}
  if(!strncmp(s,"backlight:",10)){backlight(s+10);return;}
  if(!strncmp(s,"gif:",4)||!strncmp(s,"png:",4)){
@@ -126,12 +135,19 @@ static void message(Obj self,Obj cmd,Obj controller,Obj message){
  if(!strncmp(s,"language:",9)){
  if(!strcmp(s+9,"zh")||!strcmp(s+9,"en")||!strcmp(s+9,"hk"))M(void,Obj,Obj)(prefs,sel("setObject:forKey:"),str(s+9),str("language"));
  }else if(!strcmp(s,"load")){
+ Obj music=call(prefs,"stringForKey:",str("musicOptions"));
+ if(music){
+  Obj bytes=M(Obj,long)(music,sel("dataUsingEncoding:"),4);
+  Obj encoded=M(Obj,long)(bytes,sel("base64EncodedStringWithOptions:"),0);
+  char script[1800];snprintf(script,sizeof script,"restoreMusic(atob('%s'))",txt(encoded));js(script);
+ }
  Obj language=call(prefs,"stringForKey:",str("language"));
  if(language&&txt(language)){
   if(!strcmp(txt(language),"hk"))js("changeLanguage('hk',false)");
   if(!strcmp(txt(language),"en"))js("changeLanguage('en',false)");
  }
  Obj d=call(prefs,"stringForKey:",str("profiles"));
+ if(!d)d=call(call(prefs,"persistentDomainForName:",str("local.f98studio.release")),"objectForKey:",str("profiles"));
  if(!d)d=call(call(prefs,"persistentDomainForName:",str("local.f98studio.mac10")),"objectForKey:",str("profiles"));
  if(!d)d=call(call(prefs,"persistentDomainForName:",str("local.f98studio.mac9")),"objectForKey:",str("profiles"));
  if(!d)d=call(call(prefs,"persistentDomainForName:",str("local.f98studio.mac82")),"objectForKey:",str("profiles"));
@@ -200,10 +216,10 @@ int main(int argc,char**argv){
  window=M(Obj,Rect,long,long,bool)(get(cls("NSWindow"),"alloc"),sel("initWithContentRect:styleMask:backing:defer:"),r,15,2,false);
  M(void,Size)(window,sel("setContentMinSize:"),(Size){950,550});
  view=M(Obj,Rect,Obj)(get(cls("WKWebView"),"alloc"),sel("initWithFrame:configuration:"),r,config);
- set(window,"setDelegate:",delegate);set(view,"setUIDelegate:",delegate);set(window,"setContentView:",view);set(window,"setTitle:",str("F98 Studio  ·  F98Pro V3  ·  1.1"));
+ set(window,"setDelegate:",delegate);set(view,"setUIDelegate:",delegate);set(window,"setContentView:",view);set(window,"setTitle:",str("F98 Studio  ·  F98Pro V3  ·  1.6.1"));
  Obj url=M(Obj,Obj,Obj)(get(cls("NSBundle"),"mainBundle"),sel("URLForResource:withExtension:"),str("F98"),str("html"));
  if(!url)return 2;
  M(Obj,Obj,Obj)(view,sel("loadFileURL:allowingReadAccessToURL:"),url,url);
  if(!diagnostics){desktopInit(window);M(void)(window,sel("center"));set(window,"makeKeyAndOrderFront:",NULL);num(app,"activateIgnoringOtherApps:",1);}
- M(void)(app,sel("run"));stopLive();return diagnostics?24:0;
+ M(void)(app,sel("run"));desktopCapture("stop");stopLive();return diagnostics?24:0;
 }

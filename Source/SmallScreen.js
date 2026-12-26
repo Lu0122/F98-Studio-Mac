@@ -308,7 +308,7 @@ function transferProgress(k,n){
 }
 function sendScreen(){
  if(!native||wireless||busy||!art||screenLoading||screenExporting||$('sendTFT').disabled)return
- pauseClip();busy=true;screenConnection()
+ cancelLight();stopPreview();releaseMusic();pauseClip();busy=true;screenConnection()
  document.querySelector('main').inert=true;document.querySelector('aside').inert=true;notify('')
  try{native.postMessage('tft:'+TFT.binary(art.data))}
  catch(e){finishScreen();notify(e.message)}

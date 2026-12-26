@@ -6,7 +6,7 @@ umask 077
 log="$(mktemp "$PWD/F98-check.XXXXXX")" || exit 1
 bin="./F98 Studio Mac.app/Contents/MacOS/F98Studio"
 {
- echo "F98 Studio 1.1 | USB 只读检测"
+ echo "F98 Studio 1.6.1 | USB 只读检测"
  echo "macOS $(sw_vers -productVersion) / $(uname -m)"
  if [[ -x "$bin" ]]; then
    "$bin" --self-test

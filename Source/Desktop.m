@@ -1,4 +1,5 @@
 #import <AppKit/AppKit.h>
+#import <WebKit/WebKit.h>
 #import <ServiceManagement/ServiceManagement.h>
 #import <mach/mach.h>
 #import <sys/file.h>
@@ -8,7 +9,9 @@ extern void desktopCapture(const char *);
 extern void desktopEmit(const char *);
 static NSStatusItem *item;
 static NSWindow *mainWindow;
-static BOOL hideOnClose;
+static BOOL hideOnClose,background,lighting;
+static NSTimer *musicTimer;
+void musicBackground(bool enabled);
 
 bool studioLock(void) {
  NSString *file=[NSTemporaryDirectory() stringByAppendingPathComponent:@"local.f98studio.lock"];
@@ -24,6 +27,12 @@ bool studioLock(void) {
 @interface StudioMenu : NSObject
 @end
 @implementation StudioMenu
+-(void)stopLighting:(id)sender {
+ desktopEmit("stopPreview()");
+}
+-(void)stopMusic:(id)sender {
+ desktopCapture("stop");desktopEmit("menuStopMusic()");musicBackground(false);
+}
 -(void)show:(id)sender {
  [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];[NSApp activate];
  [mainWindow makeKeyAndOrderFront:nil];
@@ -32,14 +41,39 @@ bool studioLock(void) {
 static StudioMenu *menuOwner;
 static void updateTray(void){
  if(item){[NSStatusBar.systemStatusBar removeStatusItem:item];item=nil;}
- if(!hideOnClose)return;
+ if(!hideOnClose&&!background&&!lighting)return;
  item=[NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
- item.button.title=@"F98";
+ item.button.title=background?@"F98 ♫":lighting?@"F98 灯光":@"F98";
  NSMenu *menu=[[NSMenu alloc]initWithTitle:@"F98 Studio"];
  NSMenuItem *show=[menu addItemWithTitle:@"打开 F98 Studio" action:@selector(show:) keyEquivalent:@""];
  show.target=menuOwner;
+ if(lighting)[menu addItemWithTitle:@"停止试灯" action:@selector(stopLighting:) keyEquivalent:@""].target=menuOwner;
+ if(background)[menu addItemWithTitle:@"停止音乐律动" action:@selector(stopMusic:) keyEquivalent:@""].target=menuOwner;
  [menu addItemWithTitle:@"退出" action:@selector(terminate:) keyEquivalent:@"q"];
  item.menu=menu;
+}
+static void updateBackground(void){
+ BOOL enabled=background||lighting;
+ WKWebView *web=(WKWebView *)mainWindow.contentView;
+ web.configuration.preferences.inactiveSchedulingPolicy=enabled?WKInactiveSchedulingPolicyNone:WKInactiveSchedulingPolicySuspend;
+ [musicTimer invalidate];musicTimer=nil;
+ if(enabled){
+  musicTimer=[NSTimer scheduledTimerWithTimeInterval:.10 repeats:YES block:^(NSTimer *timer){
+   if(!mainWindow.visible||mainWindow.miniaturized||NSApp.hidden)
+    desktopEmit("backgroundTick()");
+  }];
+ }else if(!hideOnClose&&NSApp.activationPolicy==NSApplicationActivationPolicyAccessory){
+  [menuOwner show:nil];
+ }
+ updateTray();
+}
+void musicBackground(bool enabled){
+ if(background==enabled)return;
+ background=enabled;updateBackground();
+}
+void lightingBackground(bool enabled){
+ if(lighting==enabled)return;
+ lighting=enabled;updateBackground();
 }
 void desktopInit(void *window){
  mainWindow=(__bridge NSWindow*)window;menuOwner=[StudioMenu new];
@@ -60,15 +94,16 @@ void desktopInit(void *window){
  NSNotificationCenter *center=NSNotificationCenter.defaultCenter;
  for(NSString *event in @[NSWindowDidMiniaturizeNotification,NSApplicationDidHideNotification]){
   [center addObserverForName:event object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note){
-   if(note.object==mainWindow||note.object==NSApp){
+   if(!background&&!lighting&&(note.object==mainWindow||note.object==NSApp)){
     desktopCapture("stop");desktopEmit("stopWhenHidden()");
    }
   }];
  }
 }
 bool trayClose(void){
- if(!hideOnClose)return false;
- desktopCapture("stop");desktopEmit("stopWhenHidden()");[mainWindow orderOut:nil];[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];return true;
+ if(!hideOnClose&&!background&&!lighting)return false;
+ if(!background&&!lighting){desktopCapture("stop");desktopEmit("stopWhenHidden()");}
+ [mainWindow orderOut:nil];[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];return true;
 }
 void desktopStats(void){
  static natural_t last[CPU_STATE_MAX];static BOOL initial=YES;

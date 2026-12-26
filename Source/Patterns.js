@@ -35,7 +35,7 @@ function samePaint(a,b){
  return Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(id=>a[id]===b[id])
 }
 function draft(){
- return drafts[idx]??={paint:{...(p().paint??makePattern(0))},past:[],future:[]}
+ return drafts[idx]??={paint:{...(p().paintDraft??p().paint??makePattern(0))},past:[],future:[],failed:false}
 }
 // Compact symbols stay centered even on the staggered and wide-key rows.
 const symbols=[
@@ -57,7 +57,7 @@ function mini(n){
  return '<div class=mini aria-hidden=true>'+rows.map(row=>'<div>'+[...row].map(v=>'<i style="background:'+(colors[+v-1]||'transparent')+'"></i>').join('')+'</div>').join('')+'</div>'
 }
 function patternUI(){
- return '<div class=row><h3>图案库</h3><label><input id=overlay type=checkbox>叠加图案</label><span id=inkStatus class=push></span></div>'+
+ return '<div class=row><h3>图案库</h3><label><input id=overlay type=checkbox>叠加图案</label><span id=inkStatus class=push role=status></span><button id=restorePaint hidden onclick="restorePaint()">恢复上次保存</button></div>'+
   '<div id=patterns>'+patterns.map(([title],i)=>'<button onclick="stampPattern('+i+')">'+mini(i)+title+'</button>').join('')+'</div>'+
   '<div id=tools><select id=penMode aria-label="绘图工具" onchange="erasing=false;syncPaint()"><option>画笔</option><option>直线</option><option>矩形框</option><option>实心矩形</option></select><div id=palette>'+
   palette.map((c,i)=>'<button class=swatch style="--c:'+c+'" aria-label="'+['玫红','橙色','黄色','绿色','天蓝','蓝色','紫色','白色'][i]+'" onclick="chooseBrush(palette['+i+'])"></button>').join('')+
@@ -68,7 +68,7 @@ function patternUI(){
   '<button class=ghost title="重做" aria-label="重做" id=redo onclick="historyPaint(true)">'+icon('redo')+'</button></div></div>'+
   '<div class="row paintOptions"><small>移动</small>'+['←','→','↑','↓'].map((n,i)=>'<button onclick="shiftPattern('+[[-1,0],[1,0],[0,-1],[0,1]][i]+')">'+n+'</button>').join('')+'<button onclick="out(&quot;colors&quot;,{format:&quot;F98-RGB&quot;,paint:draft().paint})">导出配色</button><button onclick="$(&quot;loadColors&quot;).click()">导入配色</button><input id=loadColors type=file accept=".json" hidden onchange="importColors(this)"><small class=push>分组上色</small>'+['WASD','方向键','数字小键盘','功能区','数字行'].map((n,i)=>'<button onclick="colorGroup('+i+')">'+n+'</button>').join('')+'</div>'+
   '<div class=row id=actions><small id=applyHint></small><button class=push onclick="savePaint()">'+icon('save',native?'保存到 Mac':'保存到浏览器')+'</button>'+
-  (native?'<button id=writePaint onclick="sendMatrix()">保存到键盘</button><button class=primary id=previewPaint onclick="togglePaint()">在键盘上显示</button>':'')+'</div>'
+  (native?'<button id=writePaint onclick="sendMatrix()">保存到键盘</button><button class=primary id=previewPaint onclick="togglePaint()">开始试灯</button>':'')+'</div>'
 }
 function canWritePaint(){
  return native&&!wireless&&usbInfo?.control&&(!usbTest||usbTest.length===64&&!usbTest.controlError)
@@ -76,17 +76,17 @@ function canWritePaint(){
 function paintHint(){
  if(!$('applyHint'))return
  const any=Object.keys(draft().paint).length>0
- const running=liveActive||livePending
+ const running=previewTab===3
  if(native){
-  $('writePaint').disabled=running||!lightTarget()||!any
+  $('writePaint').disabled=!lightTarget()||!any
   $('previewPaint').disabled=!running&&(!canWritePaint()||!any)
-  $('previewPaint').textContent=running?'停止显示':'在键盘上显示'
+  $('previewPaint').textContent=running?'停止试灯':'开始试灯'
  }
  $('applyHint').textContent=!native?'离线预览。请在 Mac 应用内导入配置后写入。':
   wireless?'2.4G 保存为实验功能，临时试灯请使用 USB。':
   !canWritePaint()?'请连接 USB 有线键盘，在「连接与设置」检查控制接口。':
-  running?(liveCount?'实机显示中 · 点击图案可直接切换。':'正在连接键盘…'):
-  !any?'先选择图案，或点击键帽上色。':'临时显示不覆盖原配色，离开本页后恢复。'
+  running?(liveCount?'关窗后继续显示，可从菜单栏停止。':'正在连接键盘…'):
+  !any?'选图案或点键帽，键盘会自动试灯。':'切换菜单继续显示，停止试灯后恢复原配色。'
 }
 function tintKey(id){
  const k=$('k'+id),c=draft().paint[id]
@@ -111,7 +111,9 @@ function syncPaint(){
  $('eraser').classList.toggle('on',erasing);$('eraser').setAttribute('aria-pressed',erasing)
  $('undo').disabled=!d.past.length;$('redo').disabled=!d.future.length
  const saved=p().paint&&samePaint(d.paint,p().paint)
- $('inkStatus').textContent=(active<0?'自定义':patterns[active][0])+'  ·  已点亮 '+count+' / 95  ·  '+(saved?'已保存':'未保存')
+ $('restorePaint').hidden=!p().paint||!!saved
+ const status=d.failed?'草稿保存失败':saved?'已手动保存':p().paintDraft?'草稿已自动保存':'预设图案'
+ $('inkStatus').textContent=(active<0?'自定义':patterns[active][0])+'  ·  已点亮 '+count+' / 95  ·  '+status
  paintHint()
  if(liveActive)previewFrame()
 }
@@ -122,9 +124,24 @@ function remember(prev){
  d.past.push(prev);if(d.past.length>50)d.past.shift()
  d.future=[];notify('')
 }
+// Persist only completed edits. Rendering, diagnostics and USB refresh never change the draft.
+function applyDraft(){
+ if(tab!==3)return
+ if(!window.studioChecking){
+  const d=draft(),profile=p()
+  const previous=profile.paintDraft??profile.paint
+  if(d.failed||!previous||!samePaint(previous,d.paint)){
+   if(profile.paint&&samePaint(profile.paint,d.paint))delete profile.paintDraft
+   else profile.paintDraft={...d.paint}
+   d.failed=save()===false
+  }
+ }
+ syncPaint()
+ if(tab===3&&Object.keys(draft().paint).length)autoPreview()
+}
 function editPaint(paint){
  const d=draft(),prev=d.paint
- d.paint=paint;remember(prev);erasing=false;syncPaint()
+ d.paint=paint;remember(prev);erasing=false;applyDraft()
 }
 function colorAll(all){
  if(brush==='#000000')return editPaint({})
@@ -135,7 +152,7 @@ function colorAll(all){
 function historyPaint(forward){
  const d=draft(),from=forward?d.future:d.past,to=forward?d.past:d.future
  if(!from.length)return
- to.push(d.paint);d.paint=from.pop();notify('');syncPaint()
+ to.push(d.paint);d.paint=from.pop();notify('');applyDraft()
 }
 function setKey(id,erase){
  const paint=draft().paint
@@ -150,7 +167,7 @@ function startStroke(event,id){
 }
 function endStroke(){
  if(!stroke)return
- remember(stroke.prev);stroke=null;syncPaint()
+ remember(stroke.prev);stroke=null;applyDraft()
 }
 for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,endStroke)
 function paintEvents(el,id){
@@ -159,39 +176,55 @@ function paintEvents(el,id){
  el.onpointerenter=()=>{if(stroke)geometryStroke(id)}
  el.onclick=e=>{
   if(e.detail===0&&!stroke){
-   const prev={...draft().paint};setKey(id,erasing);remember(prev);syncPaint()
+   const prev={...draft().paint};setKey(id,erasing);remember(prev);applyDraft()
   }
  }
 }
+function restorePaint(){
+ if(tab===3&&p().paint)editPaint({...p().paint})
+}
 function savePaint(){
- p().paint={...draft().paint}
- if(save()!==false){syncPaint();notify('已保存到配置 '+(idx+1)+'，键盘灯光保持不变。')}
+ const profile=p(),previous=profile.paint,d=draft()
+ profile.paint={...d.paint}
+ delete profile.paintDraft
+ d.failed=save()===false
+ if(d.failed){
+  if(previous)profile.paint=previous
+  else delete profile.paint
+  profile.paintDraft={...d.paint}
+ }else notify('已保存到配置 '+(idx+1)+'，可随时恢复此版本。')
+ syncPaint()
 }
 function matrixText(paint){
  return keys.map(([id])=>(paint[id]||'#000000').slice(1)).join('')
 }
 function sendMatrix(){
  if(!lightTarget()||!Object.keys(draft().paint).length)return
+ if(!keepMusic()&&(liveActive||livePending))endStream()
  sendBoard('colors')
 }
 // Refresh the device before its transient display times out. Never commit this to flash.
 function togglePaint(){
- if(liveActive||livePending){endStream();notify('已停止显示，键盘将在几秒后恢复原灯效。');return}
+ releaseMusic()
+ if(previewTab===6)stopPreview()
+ if(liveActive||livePending){endStream();notify('已停止试灯，键盘将在几秒后恢复原灯效。');return}
  if(tab!==3||!canWritePaint()||!Object.keys(draft().paint).length)return
+ previewTab=3;previewBadge()
  notify('');livePending=true;liveAckTime=performance.now()
- paintHint();native.postMessage('live:start')
+ paintHint();beginStream('live:start')
 }
 function previewFrame(){
- if(tab!==3||!liveActive||livePending)return
+ if(previewTab!==3||!liveActive||livePending)return
  livePending=true;liveAckTime=performance.now()
  native.postMessage('live:frame:'+matrixText(draft().paint))
 }
-setInterval(()=>{
- if(tab!==3)return
+function refreshPattern(){
+ if(previewTab!==3||performance.now()-liveAckTime<900)return
  if(livePending&&performance.now()-liveAckTime>2500){
-  endStream();notify('键盘应答超时，已停止显示。')
+  endStream();notify('键盘应答超时，已停止试灯。')
  }else previewFrame()
-},1000)
+}
+setInterval(refreshPattern,500)
 // Physical groups use HID usage numbers; geometry tools use switch centers.
 const switches=keys.map(([id,n,x,y,w,h])=>({id,x:(x+w/2-59)/37,y:Math.floor((y-20)/37)}))
 function stampPattern(i){
@@ -237,9 +270,11 @@ document.addEventListener('keydown',e=>{
 
 async function importColors(input){
  try{
+  const target=p()
   const d=JSON.parse(await input.files[0].text())
+  if(tab!==3||target!==p()||input!==$('loadColors'))return
   if(d.format!=='F98-RGB'||!validProfile({paint:d.paint}))throw Error()
-  editPaint(d.paint);notify('配色已载入，可撤销或保存到当前配置。')
+  editPaint(d.paint);if(!draft().failed)notify('配色已载入，可撤销。')
  }catch{notify('无法导入，请选择 F98 配色文件。')}
  input.value=''
 }

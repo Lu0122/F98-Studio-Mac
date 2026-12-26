@@ -161,11 +161,17 @@ Fn 组合层|Fn layer
 数字小键盘|Numpad
 功能区|F-keys
 数字行|Numbers
+恢复上次保存|Restore saved pattern
 保存到 Mac|Save on Mac
 保存到键盘|Save to F98
 导入配色|Import
 导出配色|Export
-在键盘上显示|Show on F98
+键盘已同步|Synced to keyboard
+正在连接键盘…|Connecting…
+开始试灯|Start preview
+停止试灯|Stop preview
+开始联动|Start sync
+停止联动|Stop sync
 停止显示|Stop
 爱心|Heart
 闪电|Bolt
@@ -207,12 +213,27 @@ Fn 组合层|Fn layer
 上传到键盘|Upload to F98
 点击动图即可预览，也可以导入自己的 GIF、PNG 或 JPG。|Preview an animation or import a GIF, PNG or JPG.
 上传会覆盖小屏原动画。预览和导出不会修改键盘。|Uploading replaces the current animation. Preview and export leave it unchanged.
-实时效果|Effect
+效果|Effect
 配色|Palette
 来源|Source
 本地音频|Local file
 Mac 系统声音|System audio
 振幅|Gain
+暂停律动|Pause
+继续律动|Resume
+♫ 律动中|♫ Music active
+进入本页自动分析系统声音，并同步到 F98。|Opening this page starts audio analysis and syncs the keyboard.
+风格|Style
+经典灯柱|Classic bars
+柔和频谱|Smooth
+低音增强|Bass boost
+峰值停留|Peak hold
+回落|Decay
+自然|Natural
+快速|Fast
+缓慢|Slow
+后台律动|Background mode
+正在分析 18 段频谱|Analyzing 18 bands
 背景|Background
 显示|Display
 背景亮度|Background level
@@ -225,7 +246,15 @@ Mac 系统声音|System audio
 按位置映射|Spatial
 屏幕平均色|Average
 左右分区|Left / right
-横向流光|Horizontal wave
+横向流光|Wave
+繁星点点|Stars
+漫天飞舞|Snowfall
+彩泉涌动|Fountain
+多彩纵横|Crosswave
+随波逐流|Drift
+峰回路转|Spiral
+图案呼吸和扫光使用当前固定图案。|These effects use the current light pattern.
+关窗后灯效继续运行，可从菜单栏「F98 灯光」停止。|Lighting stays on when the window closes. Stop it from the F98 menu.
 中心涟漪|Ripple
 逐列扫描|Scan
 动态呼吸|Breathe
@@ -311,7 +340,7 @@ F98 Pro V3 · USB 有线|F98 Pro V3 · USB
 上述值来自本地配置。响应过快可能连击，Fn 层切换会改变硬件组合键的触发方式。|These are local values. Short response times may cause double input. Fn toggle changes layer behavior.
 只在此 Mac 上生效。|This Mac only.
 每秒更新一次。发送到键盘的是当前静态画面，预览时不会反复写入。|Updates every second. Only a still snapshot can be sent to the LCD.
-临时显示不覆盖原配色，离开本页后恢复。|A temporary preview ends when you leave this page.
+切换菜单继续显示，停止试灯后恢复原配色。|Preview continues across pages until stopped.
 仅预览 · 未写入|Preview only
 每帧时长|Frame duration
 音量 +|Volume up

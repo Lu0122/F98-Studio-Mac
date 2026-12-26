@@ -14,6 +14,8 @@
 <div class=row id=topbar><strong>F98 Pro V3</strong><button id=connection hidden title="连接详情">检测中</button>
  <select id=linkMode hidden aria-label="连接方式" onchange="changeLink()"><option value=usb>USB 有线</option><option value=rf>2.4G 接收器</option></select>
  <select id=profile aria-label="本地配置" onchange="switchP(+this.value)"><option value="0">配置 1</option><option value="1">配置 2</option><option value="2">配置 3</option></select>
+ <button id=previewBadge hidden onclick="stopPreview()">停止试灯</button>
+ <button id=musicBadge hidden onclick="go(7)">♫ 律动中</button>
  <button id=manage onclick="manageProfiles()">管理配置</button>
  <input hidden type=file id=restore accept=".json" onchange="restoreFile(this)">
 </div>
@@ -39,9 +41,14 @@ function wiredStatus(s){
  if(wireless)return
  if(usbInfo&&!s.tested&&['port','scanned','present','ambiguous','keyboard','control','screen'].every(k=>s[k]===usbInfo[k]))return
  if(!usbInfo||['port','scanned','present','ambiguous','keyboard','control','screen'].some(k=>s[k]!==usbInfo[k]))usbTest=null
+ if(usbInfo&&(!s.control||s.ambiguous||s.port!==usbInfo.port)){
+  cancelLight()
+  if(livePending||liveActive)closeVisual()
+ }
  usbInfo=s
  if(s.tested)usbTest=s
- showConnection();paintHint();lightConnection();screenConnection()
+ showConnection();paintHint();lightConnection();screenConnection();autoMusic()
+ if(tab===10&&captureMode==='screen'&&captureOn&&grid.length&&!livePending&&!liveActive)autoPreview()
 }
 function showConnection(){
  const el=$('connection'),s=usbInfo,t=usbTest
@@ -80,6 +87,7 @@ function refreshUSB(){
 }
 
 function changeLink(){
+ cancelLight();closeVisual()
  lightValues=null
  wireless=$('linkMode').value==='rf';locationID=0;outputSize=0;render()
  usbInfo=usbTest=null;showConnection()
@@ -87,7 +95,7 @@ function changeLink(){
 }
 function foundReceiver(port,width){
  if(!wireless)return
- locationID=port;outputSize=width;showConnection();lightConnection();paintHint()
+ locationID=port;outputSize=width;showConnection();lightConnection();paintHint();autoMusic()
  if(tab!==5)notify(!port?'未检测到接收器，请检查连接。':width===32?'接收器已连接。':'此接收器暂不支持写入。')
 }
 const codes={};function fill(n,s){s.split(' ').forEach((x,i)=>codes[i+n]=x)}
@@ -125,13 +133,14 @@ function validCount(n){return Number.isInteger(n)&&n>=1&&n<=255}
 function validProfile(o){
  if(!o||o.constructor!==Object)return false
  return Object.entries(o).every(([k,v])=>{
+  if(k==='motion'||k==='screenSync')return validVisual(k,v)
   if(k==='backlight')return Array.isArray(v)&&v.length===6&&v.slice(0,3).every((item,i)=>Number.isInteger(item)&&item>=0&&item<=[19,5,5][i])&&/^#[a-fA-F0-9]{6}$/.test(v[3])&&typeof v[4]==='boolean'&&typeof v[5]==='boolean'
   if(k==='system')return validSystem(v)
   if(k==='library')return Array.isArray(v)&&v.length<=100&&v.every(x=>x&&typeof x.name==='string'&&x.name.length<=32&&validSequence(x.steps)&&validCount(x.cycles)&&Number.isInteger(x.mode)&&x.mode>=0&&x.mode<=4)
   if(k==='play')return v&&v.constructor===Object&&Object.entries(v).every(([id,n])=>validSlot(id)&&Array.isArray(o[id])&&Number.isInteger(n)&&n>=0&&n<=4)
   if(k==='label')return typeof v==='string'&&v.trim().length>0&&v.length<=22
   if(k==='cycles')return v&&v.constructor===Object&&Object.entries(v).every(([key,n])=>validSlot(key)&&validCount(n)&&Array.isArray(o[key]))
-  if(k==='paint')return v&&v.constructor===Object&&Object.entries(v).every(([id,c])=>keys.some(a=>String(a[0])===id)&&typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c))
+  if(k==='paint'||k==='paintDraft')return v&&v.constructor===Object&&Object.entries(v).every(([id,c])=>keys.some(a=>String(a[0])===id)&&typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c))
   return validSlot(k)&&validSequence(v)
  })
 }
@@ -291,8 +300,8 @@ function outputs(n,v){
 }
 
 function save(){if(native)native.postMessage('save'+JSON.stringify(data));else try{localStorage.setItem('f98v1',JSON.stringify(data))}catch{notify('浏览器未保留配置，请手动导出。');return false}}
-function load(d){if(check(d)){drafts=[];data=d;lightValues=null;switchP(idx)}else notify('配置格式不兼容。')}
-function switchP(n){if(busy)return;stopRec();cursor=-1;if(n!==idx)lightValues=null;idx=n;steps=structuredClone((p()[slot()]||[]).filter(([n])=>n<307||n>=310&&n<=312));render()}
+function load(d){if(check(d)){cancelLight();stopPreview();drafts=[];data=d;lightValues=null;switchP(idx)}else notify('配置格式不兼容。')}
+function switchP(n){if(busy)return;stopRec();cursor=-1;if(n!==idx){cancelLight();stopPreview();lightValues=null};idx=n;steps=structuredClone((p()[slot()]||[]).filter(([n])=>n<307||n>=310&&n<=312));render()}
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 const name=n=>(n>=83&&n<=99?'小键盘 ':'')+(({224:'左 Ctrl',225:'左 Shift',226:'左 Alt',227:'左 Win',228:'右 Ctrl',229:'右 Shift',230:'右 Alt',231:'右 Win'})[n]||lbl[n]||codes[n]),desc=([n,m])=>mNames.filter((_,i)=>m>>i&1).join('')+name(n)
 function draw(){
@@ -318,15 +327,31 @@ function bind(seq,count=1,play=null){
  if(play!==null)(p().play??={})[slot()]=play;else if(p().play)delete p().play[slot()]
  if(count>1)(p().cycles??={})[slot()]=count;else if(p().cycles)delete p().cycles[slot()];if(seq.length)p()[slot()]=seq.slice();else delete p()[slot()];save();switchP(idx);notify('配置草稿已更新。请在下方应用或导出规则。')}
 function render(){
- cancelLight();lightPort=0;lightLast='';closeVisual()
+ if(tab===7)cancelLight()
+ lightLast=''
+ const continuing=keepMusic()
+ if(!continuing&&(!previewTab||tab===7))closeVisual()
  leaveScreen()
  notify('');navigation()
  $('board').hidden=[4,5,9].includes(tab);$('board').className=tab===8?'home':''
  draw()
  $('body').innerHTML=tab===8?homeUI():tab===9?statsUI():tab>=6?liveUI():tab<2?keysUI():tab===2?lightUI():tab===3?patternUI():
  tab===4?screenUI():settingsUI()
+ if(tab===6||tab===10)restoreVisual()
+ if(previewTab===6&&tab===6){
+  motionControls=$('body').querySelector('.motionPanel')
+  $('liveButton').textContent='停止试灯'
+  $('streamStatus').textContent=liveCount?'键盘已同步':'正在连接键盘…'
+ }
+ previewBadge()
  if(tab===4)mountScreen()
  if(tab===8)mountHome()
+ if(tab===7){
+  if(continuing)$('body').replaceChildren(musicPanel)
+  else mountMusic()
+ }
+ musicButton()
+
  if(tab===9)statsTick()
  if(tab===5)$('language').value=locale
  if(tab===5&&native)native.postMessage('desktop:get')
@@ -365,54 +390,104 @@ function install(){try{
  if(duration>30000&&!confirm('有按键的累计按住时长超过 30 秒，可能长时间阻塞输入。仍要生成规则吗？'))return
  out((wireless?'radio':'rules')+idx,rules());if(!native)notify('已生成规则。请按页面下方的步骤启用。')}catch(e){notify(e.message)}}
 function backup(){
- if(drafts.some((d,i)=>d&&!samePaint(d.paint,data[i].paint||{})&&(!samePaint(d.paint,makePattern(0))||d.past.length||data[i].paint))&&!confirm('存在未保存的图案。只导出已保存的配置吗？如需包含图案，请先保存。'))return
  out('backup',data)
 }
 async function restoreFile(el){try{let d=JSON.parse(await el.files[0].text());if(!check(d))throw Error();if(confirm('替换三套配置和未保存的图案？')){load(d);save()}}catch{notify('请选择 F98 Studio 导出的配置。')}el.value=''}
 // SmallScreen.js
 setInterval(animateLight,50)
-let liveActive=false,livePending=false,liveStart=0,liveCount=0,liveSent=0,liveAckTime=0
+let liveActive=false,livePending=false,liveStart=0,musicSince=0,liveCount=0,liveSent=0,liveAckTime=0
 let audioData=null,audioVer=0,visualStart=0,pausedAt=0,playing=false
+// Spectrum.js
 // Visual.js
+// A transient USB preview belongs to its source, independent of the visible page.
+let previewTab=0,motionControls=null,streamSerial=0,streamID=0
+function beginStream(command){
+ const port=lightTarget()
+ if(!port){liveEnded('请连接 F98 后重试。');return}
+ cancelLight()
+ streamID=++streamSerial
+ native.postMessage(command+':'+port+':'+streamID)
+}
+function previewBadge(){
+ $('previewBadge').hidden=!previewTab||previewTab===tab
+}
+function stopPreview(){
+ if(previewTab)endStream()
+}
 function liveEnded(msg){
+ streamID=0
+ previewTab=0;motionControls=null;previewBadge()
  liveActive=livePending=false;liveCount=0
  if(tab===3&&$('previewPaint'))paintHint()
- if($('liveButton'))$('liveButton').textContent='在键盘上显示'
+ if($('liveButton'))$('liveButton').textContent='开始试灯'
  if($('streamStatus'))$('streamStatus').textContent='预览中'
- if(msg)notify(msg)
+ if(msg){if(captureMode==='audio')pauseMusic();else if(captureMode==='screen')stopCapture();notify(msg)}
 }
 function endStream(){
  if(native&&(liveActive||livePending))native.postMessage('live:stop')
  liveEnded('')
 }
 function closeVisual(){
- stopCapture();endStream();audioVer++;audioData=null;playing=false;pausedAt=0
+ musicStarted=false;stopCapture();endStream();audioVer++;audioData=null;playing=false;pausedAt=0
+}
+// Only deliberate UI actions can start transient lighting. Rendering stays read-only.
+function autoPreview(){
+ if(window.studioChecking||busy||document.hidden||![3,6,10].includes(tab)||wireless||!lightTarget()||usbInfo.ambiguous)return
+ cancelLight();releaseMusic()
+ if(previewTab!==tab)stopPreview()
+ if(liveActive||livePending)return
+ if(tab===3)togglePaint()
+ else toggleLive()
 }
 function toggleLive(){
+ if(tab!==7)releaseMusic()
+ if(previewTab!==tab)stopPreview()
  if(liveActive||livePending){endStream();return}
  if(!native||tab<6||wireless&&tab!==7)return
  if(wireless&&!lightTarget())return notify('请先在「连接与设置」中检测 F98 接收器。')
  if(tab===7&&!audioData&&!captureOn)return notify('请先选择本地文件或开启系统声音。')
  if(tab===10&&(!captureOn||!grid.length))return notify('请先开始取色并等待画面。')
- livePending=true;liveAckTime=performance.now();native.postMessage(wireless?'viz:start:'+locationID:'live:start')
+ if(tab===6){
+  previewTab=6;motionControls=$('body').querySelector('.motionPanel');previewBadge()
+ }
+ if(tab!==7){
+  notify('')
+  $('streamStatus').textContent='正在连接键盘…'
+  if($('liveButton'))$('liveButton').textContent='停止试灯'
+ }
+ livePending=true;liveAckTime=performance.now();beginStream(wireless?'viz:start':tab===7?'live:music':tab===10?'live:color':'live:start')
 }
 function liveReady(){
- if(!livePending||wireless&&tab!==7||(tab!==3&&tab<6)){native.postMessage('live:stop');return}
- livePending=false;liveActive=true;liveCount=0;liveStart=performance.now()+200;liveSent=0
- if(tab===3){previewFrame();paintHint();return}
- $('liveButton').textContent='停止传输'
+ if(liveActive||!livePending)return
+ if((!previewTab&&!keepMusic()&&(wireless&&tab!==7||(tab!==3&&tab<6)))){native.postMessage('live:stop');return}
+ livePending=false;liveActive=true;liveCount=0;liveStart=musicSince=performance.now()+200;liveSent=0
+ if(captureMode==='audio'){if(tab===7)$('streamStatus').textContent='键盘已同步';return}
+ if(previewTab===3){previewFrame();paintHint();return}
+ if(previewTab&&previewTab!==tab)return
+ if($('liveButton'))$('liveButton').textContent='停止试灯'
  if(tab===7&&audioData&&!playing)toggleViz()
+}
+function musicSkipped(delay=80){
+ if(!liveActive||!(tab===7||keepMusic()))return
+ livePending=false
+ liveStart=performance.now()+delay
+ if(tab===7&&delay>=160)$('streamStatus').textContent='键盘忙，正在恢复…'
 }
 function liveAck(){
  if(!liveActive)return
  livePending=false;liveCount++
+ if((previewTab&&previewTab!==tab)||(captureMode==='audio'&&tab!==7))return
  if(tab===3){paintHint();return}
- $('streamStatus').textContent='已应答 '+liveCount+' 帧'
+ if(tab===7){
+  const elapsed=performance.now()-musicSince
+  if(elapsed>=1000)$('streamStatus').textContent='实机显示中 · '+(1000*liveCount/elapsed).toFixed(1)+' 帧/秒'
+  else $('streamStatus').textContent='实机显示中'
+ }else $('streamStatus').textContent='键盘已同步'
 }
 function toggleViz(){
  if(!audioData)return notify('请先选择音频文件。')
- if(playing){pausedAt=performance.now()-visualStart;playing=false;endStream()}
- else{visualStart=performance.now()-pausedAt;playing=true}
+ if(playing){pausedAt=performance.now()-visualStart;playing=false;musicStarted=false;endStream()}
+ else{visualStart=performance.now()-pausedAt;playing=true;autoMusic()}
  $('playViz').textContent=playing?'暂停':'开始律动'
 }
 async function analyzeFile(f){
@@ -422,24 +497,34 @@ async function analyzeFile(f){
  if(f.size>40*1024*1024)return notify('请选择小于 40 MB 的文件。')
  try{
   notify('正在本机分析节奏…')
-  ctx=new OfflineAudioContext(1,1,22050)
+  ctx=new OfflineAudioContext(1,1,24000)
   let song=await ctx.decodeAudioData(await f.arrayBuffer())
   if(revision!==audioVer)return
   if(song.duration>600||song.duration<0.1)throw Error()
-  let channels=Array.from({length:Math.min(song.numberOfChannels,2)},(_,i)=>song.getChannelData(i)),samples=Math.round(song.sampleRate/25)
-  let series=new Float32Array(Math.ceil(song.length/samples)),peak=0
-  for(let i=0;i<series.length;i++){
-   let sum=0
-   for(let j=i*samples;j<Math.min(song.length,(i+1)*samples);j++)for(let ch of channels)sum+=ch[j]*ch[j]
-   series[i]=Math.sqrt(sum/(samples*channels.length));peak=Math.max(peak,series[i])
+  const channels=Array.from({length:Math.min(song.numberOfChannels,2)},(_,i)=>song.getChannelData(i))
+  const analyze=spectrumAnalyzer(),frames=Math.ceil(song.length/512)
+  const series=new Float32Array(frames*18)
+  for(let i=0;i<frames;i++){
+   analyze(channels,i*512,series.subarray(i*18,i*18+18))
+   if(i%300===299){
+    await new Promise(resolve=>setTimeout(resolve,0))
+    if(revision!==audioVer)return
+   }
   }
-  for(let i=0;i<series.length;i++)series[i]/=peak||1
-  audioData=series;notify('分析完成 · '+song.duration.toFixed(1)+' 秒 · 25 次采样 / 秒')
+  audioData=series;toggleViz();notify('分析完成 · '+song.duration.toFixed(1)+' 秒 · 18 段频谱')
  }catch{if(revision===audioVer)notify('音频解码失败或时长超出限制。')}
 }
-setInterval(animatePanel,40)
+setInterval(animatePanel,25)
 window.addEventListener('pagehide',closeVisual)
+function backgroundTick(){
+ if(previewTab===3)refreshPattern()
+ else if(previewTab===6)drawVisual(6,motionField,true)
+ else if(keepMusic()&&document.hidden)animatePanel()
+}
 function stopWhenHidden(){
+ if(!previewTab)cancelLight()
+ if(keepMusic()||previewTab)return
+ if(captureMode==='audio'){pauseMusic();return}
  if(captureMode||liveActive||livePending){stopCapture();endStream();notify('窗口已隐藏，已停止采集和灯光传输。')}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWhenHidden()})

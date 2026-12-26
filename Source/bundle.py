@@ -5,7 +5,7 @@ import json
 root=Path(__file__).resolve().parent
 text=(root/'F98.html').read_text()
 for tag,name in [('<!-- Studio.css -->','Studio.css'),('<!-- SmallScreen.css -->','SmallScreen.css'),
-                 ('<!-- Refresh.css -->','Refresh.css'),('// Home.js','Home.js'),('// Board.js','Board.js'),('// Visual.js','Visual.js'),('// Locale.js','Locale.js'),
+                 ('<!-- Refresh.css -->','Refresh.css'),('// Home.js','Home.js'),('// Board.js','Board.js'),('// Spectrum.js','Spectrum.js'),('// Visual.js','Visual.js'),('// Locale.js','Locale.js'),
                  ('// TFT.bundle.js','TFT.bundle.js'),('// Panels.js','Panels.js'),
                  ('// Patterns.js','Patterns.js'),('// SmallScreen.js','SmallScreen.js')]:
     assert text.count(tag)==1, tag

@@ -26,16 +26,17 @@ const panels=[
  ['按键映射','先点键盘上要改的键，再选择它要变成的按键。','例如把 Caps 改成 Esc，点上方 Caps，在「改为」选择 Esc，再点「保存映射」。','普通单键点「应用单键到 Mac」即可使用。拔插或重启后可能要重新应用。','要按一下就复制，选择 C，勾选 ⌘ Command。可直接写入键盘，也可用 Karabiner 仅在 Mac 应用。'],
  ['按键宏','把一串按键绑定到一个键，按一次就能依次执行。可写入键盘。','先点上方的触发键，再点「开始录制」。例如依次按 A、B、C，按 Esc 结束。请勿输入密码。','也可逐步添加。按住时长表示每个键按下多久，循环次数表示整段重复几遍。录制不保留空闲时间。','点击「保存序列」后，选择「写入两层按键与宏」。切换触发键前请先保存。'],
  ['内置灯效','默认点选即写入 F98，拖动滑块时松手生效。关闭自动写入即可先预览。','选择「常亮」后可以调整颜色和亮度。取消「自动写入」即可仅预览。选择「关闭」可熄灭背光。','选择「呼吸」或「随波逐流」后可以调速度。关闭彩虹色后可自选颜色。','进入页面只预览，不读取或修改原设置。每次调整会发送整组背光参数，连选时只发送最后一次。'],
- ['固定图案','选一个图案，再用画笔点按键帽微调。未点亮的按键会熄灭。','点击下方图案即可预览。选颜色后点按或拖过键帽来上色，按右键可擦除。','「图案换色」会把所有亮键换成所选颜色。「填满」点亮全部按键，「清空」可从头绘制。','「保存到 Mac」将图案存到当前配置，切换配置可以保存另外两套。导出配置只包含已保存内容。','用 USB 连接后点击「在键盘上显示」可直接试灯和切换图案。停止显示、切换页面或最小化后，原灯效会在几秒内恢复。点击「保存到键盘」会覆盖原配色，实测 USB 发送结束后仍能显示。'],
+ ['固定图案','选图案或画键帽，USB 键盘自动试灯。保存到键盘后才会覆盖原配色。','点击下方图案即可预览。选颜色后点按或拖过键帽来上色，按右键可擦除。','「图案换色」会把所有亮键换成所选颜色。「填满」点亮全部按键，「清空」可从头绘制。','每套配置自动保留草稿。「保存到 Mac」保留一个可以随时恢复的版本。导出配置包含草稿和手动保存的图案。','USB 连接时，选图案或编辑按键会自动试灯。关闭窗口后继续显示，可从菜单栏「F98 灯光」停止。停止试灯后，原灯效会在几秒内恢复。点击「保存到键盘」会覆盖原配色，实测 USB 发送结束后仍能显示。'],
  ['键盘小屏','导入 GIF、PNG 或 JPG 即可预览，也可以新建画布。','在左侧挑选动图，右侧按键盘的 240 × 135 像素和 RGB565 色彩预览。导入文件上限 24 MB，最多 141 帧。','拖动进度条逐帧查看。打开「编辑画面」可以画图、加字、增减帧或调整单帧时长。编辑结果可导出为 GIF。','切换页面会保留当前内容，关闭程序前请先导出。USB 上传会替换键盘唯一动画，传输结束前请勿拔线。'],
  ['连接与设置','','时钟不准时点「同步时间」。换动图请去左侧「键盘小屏」。','打字连击或想调整休眠时间，打开「键盘设置」。修改登录启动和菜单栏行为，打开「应用偏好」。','连接异常时先点「检查连接」。检查不会修改键盘，详细结果在「连接诊断」。','备份和切换配置请用右上角的「管理配置」。'],
- ['实时灯效','选择动态效果，调整速度与颜色。应用需要保持在这一页才能持续传输。','先选择流光、涟漪、扫描或呼吸，在上方观察速度和亮度。','连接 USB 后可手动开启传输，无需校时或保存到键盘。','停止传输或切换页面即可结束。键盘如停在最后一帧，可用旋钮切回内置灯效。'],
- ['音乐律动','使用本地音频或 Mac 系统音量控制灯光。','选择不超过 40 MB、10 分钟的音频，分析完成后点击「开始律动」。','调节颜色与亮度。切换到「Mac 系统声音」后可跟随其他应用的音量，需要系统的录制权限。','有线支持逐键传输，2.4G 使用接收器的音量柱模式，配色可能有差异。切换页面会停止。']
+ ['实时灯效','关窗后灯效继续运行，可从菜单栏「F98 灯光」停止。','先选择流光、涟漪、扫描或呼吸，在上方观察速度和亮度。','正在显示固定图案或后台律动时，选择效果或调整参数才会切换到试灯。','点击「停止试灯」即可结束。键盘如停在最后一帧，可用旋钮切回内置灯效。'],
+ ['音乐律动','进入本页自动分析系统声音，并同步到 F98。','首次使用请允许系统录音，之后进入本页自动律动。本地文件仅预览节奏，不播放音频。','调节颜色与亮度。打开后台律动后可最小化或关闭窗口，从菜单栏 F98 ♫ 可停止。需要系统音频权限。','有线支持逐键传输，2.4G 使用接收器的音量柱模式，配色可能有差异。未勾选后台律动时切换页面会停止。']
 ]
 const tabs=panels.map(x=>x[0])
 function go(i){
  if(busy||i===tab)return
  tab=i;switchP(idx);window.scrollTo(0,0)
+ if(i===6&&!previewTab&&!keepMusic())autoPreview()
 }
 function navigation(){
  refreshProfiles()
@@ -48,7 +49,7 @@ function navigation(){
  $('intro').textContent=tab===2&&!native?'离线编辑器仅预览灯效。请使用 Mac 应用控制键盘。':panels[tab][1]
  $('guide').innerHTML='<ol>'+panels[tab].slice(2).map(x=>'<li>'+x+'</li>').join('')+'</ol>'
  $('guide').hidden=true;$('help').setAttribute('aria-expanded','false')
- $('foot').textContent=native?'F98 PRO V3   ·   v1.1 实验版':'离线编辑器 · 仅本地预览'
+ $('foot').textContent=native?'F98 PRO V3   ·   v1.6.1 实验版':'离线编辑器 · 仅本地预览'
  $('kb').className=(tab===3?'pattern editable':tab<2?'editable':'')
 }
 function help(){
@@ -159,14 +160,16 @@ function queueLight(delay,force=false){
  if(!force&&packet===lightLast){lightStatus('已发送 · '+modes[mode],'ok');return}
  lightStatus('准备写入 · '+modes[mode])
  lightTimer=setTimeout(()=>{
-  if(tab!==2||rev!==lightRevision||port!==lightTarget()||document.hidden)return
+  if(busy||rev!==lightRevision||port!==lightTarget()||document.hidden)return
   lightLast='';lightNext=Date.now()+1200
   lightStatus('正在写入 · '+modes[mode])
+  stopPreview();releaseMusic()
   native.postMessage('backlight:'+rev+':'+packet)
  },Math.max(delay,lightNext-Date.now()))
 }
 function lightDone(rev,status){
- if(rev!==lightRevision||tab!==2)return
+ if(rev!==lightRevision)return
+ if(tab!==2){if(status)notify('内置灯效未写入，请检查 F98 连接。');return}
  const name=modes[lightValues[0]]
  if(status===0){
   const [mode,b,s,c,d,r]=lightValues
@@ -223,7 +226,7 @@ function settingsUI(){
   ${wireless?'':`<div class=settingLine>
    <span class=settingIcon>${icon('clock')}</span>
    <span class=settingText><strong>小屏时间</strong><small>让键盘显示和 Mac 一样的日期和时间。</small></span>
-   <button id=syncClock disabled onclick="native.postMessage('usb:clock')">同步时间</button>
+   <button id=syncClock disabled onclick="cancelLight();stopPreview();releaseMusic();native.postMessage('usb:clock')">同步时间</button>
   </div>`}
  </section>`:'<p class=offlineHint>离线编辑器只能保存草稿，连接键盘请使用 Mac 应用。</p>'
  const app=`<label class=optionLine>界面语言<select id=language onchange="changeLanguage(this.value)"><option value=zh>简体中文</option><option value=hk>繁體中文</option><option value=en>English</option></select></label>
@@ -243,6 +246,8 @@ function settingsUI(){
 }
 function checkConnection(){
  if(!native||!$('checkConnection'))return
+ if(keepMusic()){$('connectionHint').textContent='请先暂停后台律动，再检查连接。';return}
+ cancelLight();stopPreview()
  $('connectionHint').textContent='正在检查，不会更改设置…'
  native.postMessage(wireless?'rf:check':'usb:check')
 }
@@ -276,5 +281,5 @@ function showMaintenance(){
 }
 function resetProfile(){
  if(!confirm('重置当前配置的按键、宏和图案？已启用的规则保持不变。'))return
- data[idx]={};lightValues=null;drafts[idx]=null;save();switchP(idx);notify('已重置当前本地配置。')
+ cancelLight();stopPreview();data[idx]={};lightValues=null;drafts[idx]=null;save();switchP(idx);notify('已重置当前本地配置。')
 }
